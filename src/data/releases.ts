@@ -19,9 +19,32 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.1.3";
+export const LATEST_VERSION = "v0.1.4";
 
 export const releases: Release[] = [
+	{
+		version: "v0.1.4",
+		date: "2026-11-28",
+		summary:
+			"Windows exit status fix for the live queue, safer queue URL errors, the highest release for @v0, and dashboard fixes.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v0.1.4",
+		notes: [
+			"bunpo --queue on Windows now counts a test command exit status above 128 as signaled, as on Linux and macOS, so a crash or Ctrl-C retries sibling files instead of trusting a partial run.",
+			"Queue URL errors no longer print the URL, so a password embedded by mistake never reaches CI logs.",
+			"bunpo-server's build list returns the storage error instead of a stale running build when saving fails.",
+			"uses: nuggocto/bunpo@v0 installs the highest stable v0.x.y release, not the first one GitHub lists.",
+			"The dashboard clears the previous build when you open another one, and a double click on a pager no longer loads the same page twice.",
+			"bunpo --queue removes its batch file when it exits.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "10f29b59ebcfd19ef4445c3b739f446d3840e211fca427aad4035d77920b60cb",
+			"bunpo-linux-arm64": "0781a64ca29f541519cbf1d9d703195eb6b3497b4c3ac4f3c10d6ede93d2af0e",
+			"bunpo-darwin-amd64": "d9458c98c9ac3b4f3712db95175f2b701d2b45872d5fee42885f74152e86615c",
+			"bunpo-darwin-arm64": "854393e0359dbd5a1fbd044ae16d6cae02a31d88e0424cb2c5dfa99687f9ec61",
+			"bunpo-windows-amd64.exe": "19f9c252d6350a3ed5d524c69ccd5d7dc9a34843b60ccab1bb7bb7b185bbdcd9",
+			"bunpo-windows-arm64.exe": "34d44d1e46b0f402911b3287d79755830058a10734ac5b6483acec57e0418d64",
+		},
+	},
 	{
 		version: "v0.1.3",
 		date: "2026-11-28",
