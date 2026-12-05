@@ -7,8 +7,9 @@ import Base from "../layouts/Base.astro";
 const quickUnix = `curl -fsSL https://bunpo.org/install.sh | sh`;
 const quickUnixPinned = `curl -fsSL https://bunpo.org/install.sh | sh -s -- --version ${LATEST_VERSION}`;
 const quickWindows = `irm https://bunpo.org/install.ps1 | iex`;
-const readFirstUnix = `curl -fsSL https://bunpo.org/install.sh -o install.sh
-sh install.sh`;
+const downloadUnix = `curl -fsSL https://bunpo.org/install.sh -o install.sh
+sha256sum install.sh # macOS: shasum -a 256 install.sh`;
+const runUnix = `sh install.sh`;
 
 const actionBasic = `- uses: nuggocto/bunpo@v0`;
 
@@ -105,22 +106,27 @@ const platforms = [
 				<p class="small muted">
 					In CI, pin a version with <code>--version {LATEST_VERSION}</code> (or{" "}
 					<code>$env:BUNPO_VERSION="{LATEST_VERSION}"</code> on Windows), or use the GitHub Action
-					below.
+					below. Plain <code>sh</code> has no <code>pipefail</code>, so if the download fails,{" "}
+					<code>curl | sh</code> runs an empty script and the step still passes; the first{" "}
+					<code>bunpo</code> call fails instead.
 				</p>
 
 				<h3 style="margin-top: 1.5rem;">Read the script first</h3>
 				<p class="small muted">
 					Inspect <a href="/install.sh">/install.sh</a> or <a href="/install.ps1">/install.ps1</a>{" "}
-					before running, or save and check its SHA-256 locally:
+					in the browser, or save the script and check it before it runs:
 				</p>
-				<CopyBlock label="Download, inspect, then run" code={readFirstUnix} wrap />
+				<CopyBlock label="1. Download it and print its SHA-256" code={downloadUnix} wrap />
 				<p class="small muted">
+					Compare the hash with the one below and read the file.
+					<br />
 					<code>install.sh</code> SHA-256:{" "}
 					<code style="overflow-wrap: anywhere;">{INSTALL_SH_SHA256}</code>
 					<br />
 					<code>install.ps1</code> SHA-256:{" "}
 					<code style="overflow-wrap: anywhere;">{INSTALL_PS1_SHA256}</code>
 				</p>
+				<CopyBlock label="2. Run the file you checked" code={runUnix} wrap />
 			</div>
 		</div>
 	</section>
