@@ -1480,10 +1480,17 @@ td {
 	}
 }
 
-/* Below this, file names no longer fit under a three-cell group. */
+/* Below this, file names no longer fit under a three-cell group, so the
+   legend shows them. They stay readable to screen readers, which skip the
+   aria-hidden legend. */
 @media (max-width: 710px) {
 	.comb-name {
-		display: none;
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
 	}
 
 	.comb-legend {
