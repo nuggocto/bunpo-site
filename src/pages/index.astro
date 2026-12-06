@@ -111,8 +111,8 @@ const alternatives = [
 	</div>
 
 	<ul class="facts" aria-label="Key facts">
-		<li>5 tested guides</li>
-		<li>7.0 MiB binary</li>
+		<li>{guides.length} runner guides</li>
+		<li>7.2 MiB binary</li>
 		<li>static mode needs no server</li>
 	</ul>
 
@@ -315,9 +315,10 @@ const alternatives = [
 					}
 				</ul>
 				<p class="other-ci">
-					<strong>Not on GitHub Actions?</strong> The binary does not depend on it, so it also runs
-					on GitLab CI, Buildkite, Woodpecker CI, and Forgejo or Gitea Actions. Those do not have
-					a copy-paste workflow yet. <a href="/guides#other-ci">What to wire up →</a>
+					<strong>Not on GitHub Actions?</strong> Bunpō detects parallel shards automatically on
+					GitLab CI, Buildkite, and CircleCI, and reads run IDs on Forgejo/Gitea Actions,
+					Woodpecker CI, and Jenkins.{" "}
+					<a href="/guides#other-ci">See all six CI guides →</a>
 				</p>
 			</div>
 		</div>

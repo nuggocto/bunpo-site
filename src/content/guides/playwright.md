@@ -2,9 +2,9 @@
 
 title: "Playwright"
 order: 5
-reportFormat: "JUnit XML (classname + prefix)"
+reportFormat: "Built-in JUnit reporter"
 selection: "Anchored escaped regex"
-summary: "Pass exact specs as anchored escaped regexes and record Playwright JUnit reports with --file-from classname --path-prefix tests."
+summary: "Pass anchored escaped regexes to Playwright, record with --file-from classname --path-prefix tests, and verify every spec once."
 ---
 
 Bunpō splits your test files across parallel GitHub Actions machines by how
@@ -154,7 +154,7 @@ jobs:
 
 Change `machine: [0, 1, 2, 3]` to use more or fewer machines. The actions are
 shown by tag; if you pin `nuggocto/bunpo` to a commit SHA, also pass
-`with: version: v0.1.4` (matching that commit's tag) so the installed binary is
+`with: version: v0.2.0` (matching that commit's tag) so the installed binary is
 pinned too.
 
 ## Common setups

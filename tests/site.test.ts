@@ -71,8 +71,22 @@ describe("site content & data integrity", () => {
 		expect(byTimingTotals).toEqual([17, 17]);
 	});
 
-	test("all five runner guides exist and enforce bash pipefail + bunpo@v0", () => {
-		const expected = ["jest.md", "playwright.md", "pytest.md", "rspec.md", "vitest.md"];
+	test("all thirteen runner guides exist and enforce bash pipefail + bunpo@v0", () => {
+		const expected = [
+			"bun.md",
+			"csharp.md",
+			"cypress.md",
+			"dart.md",
+			"go.md",
+			"java.md",
+			"jest.md",
+			"minitest.md",
+			"phpunit.md",
+			"playwright.md",
+			"pytest.md",
+			"rspec.md",
+			"vitest.md",
+		];
 		const actual = readdirSync("src/content/guides").sort();
 		expect(actual).toEqual(expected);
 
@@ -83,6 +97,25 @@ describe("site content & data integrity", () => {
 			expect(text).toContain(LATEST_VERSION);
 			expect(text).toContain("## Live queue");
 			expect(text).toContain("0.1.0");
+		}
+	});
+
+	test("all six CI platform guides exist and pin the latest release version", () => {
+		const expected = [
+			"buildkite.md",
+			"circleci.md",
+			"forgejo.md",
+			"gitlab.md",
+			"jenkins.md",
+			"woodpecker.md",
+		];
+		const actual = readdirSync("src/content/ci").sort();
+		expect(actual).toEqual(expected);
+
+		for (const file of actual) {
+			const text = readFileSync(join("src/content/ci", file), "utf8");
+			expect(text).toContain(LATEST_VERSION);
+			expect(text).toContain("## Live queue");
 		}
 	});
 
@@ -203,6 +236,20 @@ describe("built static output (when dist/ exists)", () => {
 			"dist/guides/vitest/index.html",
 			"dist/guides/rspec/index.html",
 			"dist/guides/playwright/index.html",
+			"dist/guides/bun/index.html",
+			"dist/guides/minitest/index.html",
+			"dist/guides/cypress/index.html",
+			"dist/guides/phpunit/index.html",
+			"dist/guides/java/index.html",
+			"dist/guides/csharp/index.html",
+			"dist/guides/dart/index.html",
+			"dist/guides/go/index.html",
+			"dist/ci/gitlab/index.html",
+			"dist/ci/buildkite/index.html",
+			"dist/ci/circleci/index.html",
+			"dist/ci/forgejo/index.html",
+			"dist/ci/woodpecker/index.html",
+			"dist/ci/jenkins/index.html",
 			"dist/benchmarks/index.html",
 			"dist/changelog/index.html",
 			"dist/_headers",
@@ -243,10 +290,12 @@ describe("built static output (when dist/ exists)", () => {
 
 		const llmsFull = readFileSync("dist/llms-full.txt", "utf8");
 		expect(llmsFull).toContain("bunpo split");
+		expect(llmsFull).toContain("bunpo summary");
 		expect(llmsFull).toContain("bunpo --queue");
 		expect(llmsFull).toContain("bunpo-server");
 		expect(llmsFull).toContain("Guide: Bunpō with pytest");
-		expect(llmsFull).toContain("Guide: Bunpō with Playwright");
+		expect(llmsFull).toContain("Guide: Bunpō with Go");
+		expect(llmsFull).toContain("CI guide: Bunpō on GitLab CI");
 	});
 
 	test.if(hasDist)("every brand image URL carries a content hash", () => {

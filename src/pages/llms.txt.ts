@@ -4,6 +4,7 @@ import { LATEST_VERSION } from "../data/releases";
 
 export const GET: APIRoute = async ({ site }) => {
 	const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+	const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.data.order);
 	const url = (p: string) => new URL(p, site).href;
 
 	const lines = [
@@ -14,15 +15,19 @@ export const GET: APIRoute = async ({ site }) => {
 		"## Documentation",
 		"",
 		`- [Install](${url("/install/")}): GitHub Action (nuggocto/bunpo@v0), static binaries with SHA256SUMS (bunpo and bunpo-server), and Go install`,
-		`- [CLI reference](${url("/cli/")}): every bunpo and bunpo-server command, flag, exit code, env var, and .bunpo/ file`,
+		`- [CLI reference](${url("/cli/")}): every bunpo and bunpo-server command, flag, exit code, env var, CI provider detection rule, and .bunpo/ file`,
 		`- [Live queue & replay](${url("/queue/")}): recorded 8-machine build replay (/queue#replay), static vs. --queue guidance, Cloudflare Durable Objects architecture and Free-plan trial numbers, and bunpo-server overview`,
 		`- [Benchmarks & trials](${url("/benchmarks/")}): measured runs on production suites and synthetic benchmarks`,
 		`- [Changelog](${url("/changelog/")}): release history starting at v0.0.1`,
-		`- [Full LLM reference](${url("/llms-full.txt")}): complete CLI reference, live queue summary, and all five runner guides in one text file`,
+		`- [Full LLM reference](${url("/llms-full.txt")}): complete CLI reference, live queue summary, all ${guides.length} runner guides, and all ${ciGuides.length} CI platform guides in one text file`,
 		"",
 		"## Runner guides",
 		"",
 		...guides.map((g) => `- [${g.data.title}](${url(`/guides/${g.id}/`)}): ${g.data.summary}`),
+		"",
+		"## CI platform guides",
+		"",
+		...ciGuides.map((c) => `- [${c.data.title}](${url(`/ci/${c.id}/`)}): ${c.data.summary}`),
 		"",
 		"## Source & specifications",
 		"",

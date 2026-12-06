@@ -6,6 +6,7 @@ export const GET: APIRoute = async ({ site }) => {
 	const cli = await getEntry("docs", "cli");
 	if (!cli) throw new Error("Missing src/content/docs/cli.md");
 	const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+	const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.data.order);
 	const url = (p: string) => new URL(p, site).href;
 
 	const sections: string[] = [
@@ -46,6 +47,20 @@ export const GET: APIRoute = async ({ site }) => {
 			`Report format: ${g.data.reportFormat} | Selection: ${g.data.selection}`,
 			"",
 			(g.body ?? "").trim(),
+			"",
+		);
+	}
+
+	for (const c of ciGuides) {
+		sections.push(
+			"---",
+			"",
+			`# CI guide: Bunpō on ${c.data.title}`,
+			"",
+			`URL: ${url(`/ci/${c.id}/`)}`,
+			`Shards: ${c.data.detection} | Run ID: ${c.data.runID}`,
+			"",
+			(c.body ?? "").trim(),
 			"",
 		);
 	}

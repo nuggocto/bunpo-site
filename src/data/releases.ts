@@ -19,9 +19,32 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.1.4";
+export const LATEST_VERSION = "v0.2.0";
 
 export const releases: Release[] = [
+	{
+		version: "v0.2.0",
+		date: "2026-12-07",
+		summary:
+			"CI environment auto-detection, run IDs with timings.json v2 deduplication, bunpo summary and $GITHUB_STEP_SUMMARY output, eight new runner guides, six CI platform guides, and queue and parser hardening.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v0.2.0",
+		notes: [
+			"Upgrading from v0.1.x: timings.json, plan.json, manifest-<index>.json, and report-<index>.json move to version 2 to carry run IDs and merged_runs. This release reads timings.json v1 and writes v2 on the next merge; upgrade every branch sharing a cache (or change the cache key prefix) before merging.",
+			"Detect --index and --total automatically from BUNPO_INDEX/BUNPO_TOTAL or GitLab CI, Buildkite, and CircleCI, and read run IDs automatically on GitHub Actions, GitLab CI, Buildkite, CircleCI, Forgejo and Gitea Actions, Woodpecker CI, and Jenkins.",
+			"Stamp run IDs into plan, manifest, and report files so verify and merge catch cross-run leftovers, and record the last 30 merged_runs in timings.json so re-running merge skips cleanly.",
+			"Added bunpo summary for slowest files from timings.json, slowest and flaky-test lines on stderr, and bounded Markdown summaries written to GITHUB_STEP_SUMMARY on merge and --queue --status.",
+			"Added eight runner guides (bun test, Minitest, Cypress, PHPUnit, Java and Kotlin, C#, Flutter and Dart, and Go package splitting) and six CI platform guides (GitLab CI, Buildkite, CircleCI, Forgejo and Gitea Actions, Woodpecker CI, and Jenkins).",
+			"Skip recording durations for files whose every case was skipped in bunpo record, fail fast when bunpo --queue cannot start the test command, reject empty --format lines reports on non-empty shards, bound untrusted report/timing/init inputs, sanitize control characters in CLI and Markdown output, and fix Cloudflare Worker alarm and BuildIndex edge cases.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "36dce2a6584adec7b79d24592f8f10f625ca81151d58744a02b185bebd6caa1a",
+			"bunpo-linux-arm64": "2624cf9ec2311e8a95b65a7fa7a4684af7401df423d2736c7fadcbec45b68112",
+			"bunpo-darwin-amd64": "170e57a6d41fa89d91e35279e4385c53dd8e03777ec60b4992e83d0bcaa40cd6",
+			"bunpo-darwin-arm64": "66959627e45e73a11ba3686f08876232840b64da0bed1f736eabb9e9b48f8ad5",
+			"bunpo-windows-amd64.exe": "aaa589c570e8b18608eaae2fc5503a708c86bab8d8885a8644d993daaa00a8f9",
+			"bunpo-windows-arm64.exe": "4f7295680544075afb76417ed5bf1f9e21d5498d163a23b3be77dd347c4c0aad",
+		},
+	},
 	{
 		version: "v0.1.4",
 		date: "2026-11-28",

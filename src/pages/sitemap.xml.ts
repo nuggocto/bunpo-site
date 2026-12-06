@@ -3,6 +3,7 @@ import type { APIRoute } from "astro";
 
 export const GET: APIRoute = async ({ site }) => {
 	const guides = await getCollection("guides");
+	const ciGuides = await getCollection("ci");
 	const paths = [
 		"/",
 		"/install/",
@@ -10,6 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
 		"/queue/",
 		"/guides/",
 		...guides.map((g) => `/guides/${g.id}/`),
+		...ciGuides.map((c) => `/ci/${c.id}/`),
 		"/benchmarks/",
 		"/changelog/",
 	];

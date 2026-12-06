@@ -12,6 +12,17 @@ const guides = defineCollection({
 	}),
 });
 
+const ci = defineCollection({
+	loader: glob({ pattern: "**/*.md", base: "./src/content/ci" }),
+	schema: z.object({
+		title: z.string(),
+		order: z.number(),
+		detection: z.string(),
+		runID: z.string(),
+		summary: z.string(),
+	}),
+});
+
 const docs = defineCollection({
 	loader: glob({ pattern: "**/*.md", base: "./src/content/docs" }),
 	schema: z.object({
@@ -20,4 +31,4 @@ const docs = defineCollection({
 	}),
 });
 
-export const collections = { guides, docs };
+export const collections = { guides, ci, docs };

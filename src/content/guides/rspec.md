@@ -4,7 +4,7 @@ title: "RSpec"
 order: 4
 reportFormat: "JUnit XML (rspec_junit_formatter)"
 selection: "File arguments"
-summary: "Feed spec/*_spec.rb to bunpo split, run RSpec with RspecJunitFormatter, and verify every spec file once."
+summary: "Run RSpec with RspecJunitFormatter, record per-file JUnit XML, and verify every spec file was assigned once."
 ---
 
 Bunpō splits your test files across parallel GitHub Actions machines by how
@@ -133,7 +133,7 @@ jobs:
 
 Change `machine: [0, 1, 2, 3]` to use more or fewer machines. The actions are
 shown by tag; if you pin `nuggocto/bunpo` to a commit SHA, also pass
-`with: version: v0.1.4` (matching that commit's tag) so the installed binary is
+`with: version: v0.2.0` (matching that commit's tag) so the installed binary is
 pinned too.
 
 ## Common setups

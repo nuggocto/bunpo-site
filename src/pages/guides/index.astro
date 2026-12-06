@@ -3,18 +3,19 @@ import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 
 const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <Base
-	title="Runner guides — Bunpō"
-	description="Complete GitHub Actions workflows for pytest, Jest, Vitest, RSpec, and Playwright."
+	title="Runner and CI guides — Bunpō"
+	description="Complete tested workflows for 13 test runners and 6 CI platforms beyond GitHub Actions."
 >
 	<span class="eyebrow">guides</span>
 	<h1>Setup guides by test runner</h1>
 	<p class="lead">
-		Every guide is a complete, copy-paste GitHub Actions workflow checked against the real runner.
-		Each one handles empty shards, keeps pull requests from overwriting timings, and prevents
-		pattern-matching runners from executing files twice.
+		Every runner guide is a complete, copy-paste GitHub Actions workflow checked against the real
+		runner. Each one handles empty shards, keeps pull requests from overwriting timings, and
+		prevents pattern-matching runners from executing files twice.
 	</p>
 
 	<section class="band" style="margin-top: 2rem;">
@@ -40,7 +41,7 @@ const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.d
 					<tr>
 						<th>Runner</th>
 						<th>Report format</th>
-						<th>How exact files are passed</th>
+						<th>How exact units are passed</th>
 						<th>record flags</th>
 					</tr>
 				</thead>
@@ -75,6 +76,54 @@ const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.d
 						<td>Anchored escaped regex per file</td>
 						<td><code>--file-from classname --path-prefix tests</code></td>
 					</tr>
+					<tr>
+						<td><a href="/guides/bun">bun test</a></td>
+						<td>Built-in JUnit XML (<code>--reporter=junit</code>)</td>
+						<td>File arguments</td>
+						<td class="muted">—</td>
+					</tr>
+					<tr>
+						<td><a href="/guides/minitest">Minitest</a></td>
+						<td>JUnit XML (<code>minitest-reporters</code>)</td>
+						<td>Require listed files in Ruby</td>
+						<td class="muted">—</td>
+					</tr>
+					<tr>
+						<td><a href="/guides/cypress">Cypress</a></td>
+						<td><code>after:spec</code> hook (<code>--format lines</code>)</td>
+						<td>Escaped <code>specPattern</code> from <code>BUNPO_TESTS_FILE</code></td>
+						<td><code>--format lines</code></td>
+					</tr>
+					<tr>
+						<td><a href="/guides/phpunit">PHPUnit</a></td>
+						<td>Built-in JUnit XML (<code>--log-junit</code>)</td>
+						<td>File arguments</td>
+						<td class="muted">—</td>
+					</tr>
+					<tr>
+						<td><a href="/guides/java">Java and Kotlin</a></td>
+						<td>Surefire / Gradle JUnit XML</td>
+						<td>Fully qualified class names</td>
+						<td><code>--file-from classname</code></td>
+					</tr>
+					<tr>
+						<td><a href="/guides/csharp">C# (dotnet test)</a></td>
+						<td>JUnit XML (<code>JunitXml.TestLogger</code>)</td>
+						<td><code>--filter</code> by fully qualified class</td>
+						<td><code>--file-from classname</code></td>
+					</tr>
+					<tr>
+						<td><a href="/guides/dart">Flutter and Dart</a></td>
+						<td>JSON reporter converter (<code>--format lines</code>)</td>
+						<td>File arguments</td>
+						<td><code>--format lines</code></td>
+					</tr>
+					<tr>
+						<td><a href="/guides/go">Go</a></td>
+						<td><code>go test -json</code> converter (<code>--format lines</code>)</td>
+						<td>Package import paths (<code>go list</code>)</td>
+						<td><code>--format lines</code></td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
@@ -84,13 +133,37 @@ const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.d
 			passing file (and <code>&lt;path&gt; -</code> for a failed file) and pass{" "}
 			<code>bunpo record --format lines</code>.
 		</p>
-		<p class="small muted" id="other-ci">
-			Using another CI (GitLab CI, Woodpecker CI, Forgejo/Gitea Actions, Buildkite, or your
-			own runners)? The CLI has no GitHub Actions dependency. Download the binary from{" "}
-			<a href="/install">/install</a>, pass 0-based <code>--index</code> and{" "}
-			<code>--total</code>, collect <code>.bunpo/</code> into a final job for{" "}
-			<code>bunpo verify</code> and <code>bunpo merge</code>, and cache{" "}
-			<code>.bunpo/timings.json</code> on your default branch.
-		</p>
+	</section>
+
+	<section class="band" id="other-ci" style="margin-top: 2.5rem;">
+		<div class="band-head">
+			<div class="band-label">
+				<strong>CI platforms</strong>
+				<span>Beyond GitHub Actions</span>
+			</div>
+			<div>
+				<h2>Running Bunpō on other CI systems</h2>
+				<p>
+					Bunpō has no GitHub Actions dependency. It detects parallel shard indexes and totals
+					automatically on GitLab CI, Buildkite, and CircleCI, and reads run IDs automatically on
+					all of the platforms below. Each guide covers both static splitting and live-queue mode.
+				</p>
+				<ul class="runner-list" style="margin-top: 1.25rem;">
+					{
+						ciGuides.map((c) => (
+							<li>
+								<a href={`/ci/${c.id}`} class="runner-row">
+									<span class="runner-name">{c.data.title}</span>
+									<span class="runner-detail">
+										{c.data.detection} · run ID: {c.data.runID}
+									</span>
+									<span class="runner-arrow">read →</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
 	</section>
 </Base>
