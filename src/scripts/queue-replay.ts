@@ -2,6 +2,7 @@ import {
 	formatReplayTime,
 	KEYBOARD_SEEK_STEP_MS,
 	type MachineBar,
+	prepareReplay,
 	type ReplayFrame,
 	type ReplayRecording,
 	stateAt,
@@ -100,6 +101,7 @@ function initReplay(root: HTMLElement): void {
 	const dataEl = root.querySelector<HTMLScriptElement>("script[data-replay-json]");
 	if (!dataEl?.textContent) return;
 	const recording = JSON.parse(dataEl.textContent) as ReplayRecording;
+	const prepared = prepareReplay(recording);
 	const durationMS = Math.max(1, recording.duration_ms);
 	const patternPrefix = root.dataset.patternPrefix || "replay";
 
@@ -263,7 +265,7 @@ function initReplay(root: HTMLElement): void {
 		const dt = Math.min(100, Math.max(0, nowPerfMS - lastPerfMS));
 		lastPerfMS = nowPerfMS;
 		currentMS = Math.min(durationMS, currentMS + dt * speed);
-		renderFrame(stateAt(recording, currentMS), true);
+		renderFrame(stateAt(recording, currentMS, prepared), true);
 		if (currentMS >= durationMS) {
 			playing = false;
 			updatePlayButton();
@@ -304,7 +306,7 @@ function initReplay(root: HTMLElement): void {
 		userInteracted = true;
 		currentMS = 0;
 		lastAnnouncedMilestone = -1;
-		renderFrame(stateAt(recording, 0), true);
+		renderFrame(stateAt(recording, 0, prepared), true);
 		if (reducedMotion) {
 			pauseLoop();
 		} else {
@@ -323,7 +325,7 @@ function initReplay(root: HTMLElement): void {
 		userInteracted = true;
 		pauseLoop();
 		currentMS = Math.max(0, Math.min(durationMS, Math.round(nextMS)));
-		renderFrame(stateAt(recording, currentMS), true);
+		renderFrame(stateAt(recording, currentMS, prepared), true);
 	};
 
 	seekInput?.addEventListener("input", () => {
@@ -370,7 +372,7 @@ function initReplay(root: HTMLElement): void {
 			pauseLoop();
 			currentMS = Math.max(0, Math.min(durationMS, targetMS));
 			lastAnnouncedMilestone = -1;
-			renderFrame(stateAt(recording, currentMS), true);
+			renderFrame(stateAt(recording, currentMS, prepared), true);
 		});
 	}
 
@@ -382,7 +384,7 @@ function initReplay(root: HTMLElement): void {
 
 	setSpeed(speed);
 	updatePlayButton();
-	renderFrame(stateAt(recording, currentMS), false);
+	renderFrame(stateAt(recording, currentMS, prepared), false);
 
 	if (!reducedMotion) {
 		const triggerAutoplay = () => {

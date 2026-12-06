@@ -273,17 +273,40 @@ function shortFileName(path: string): string {
 	return parts[parts.length - 1] || path;
 }
 
+export interface PreparedReplay {
+	leases: LeaseSpan[];
+	milestones: ReplayMilestone[];
+	leasesByMachine: Map<number, LeaseSpan[]>;
+	sortedRunners: RawRunner[];
+}
+
+export function prepareReplay(recording: ReplayRecording): PreparedReplay {
+	const leases = buildLeases(recording);
+	const milestones = buildMilestones(recording, leases);
+	const leasesByMachine = new Map<number, LeaseSpan[]>();
+	for (const l of leases) {
+		const list = leasesByMachine.get(l.machine);
+		if (list) list.push(l);
+		else leasesByMachine.set(l.machine, [l]);
+	}
+	const sortedRunners = [...recording.runners].sort((a, b) => a.machine - b.machine);
+	return { leases, milestones, leasesByMachine, sortedRunners };
+}
+
 /**
  * Pure, deterministic snapshot of a recorded live-queue build at time `rawTimeMS`
  * (relative to build creation at 0 ms). Reads no clock and uses no randomness,
  * so seeking forward, backward, or jumping to `t` produces identical state.
  */
-export function stateAt(recording: ReplayRecording, rawTimeMS: number): ReplayFrame {
+export function stateAt(
+	recording: ReplayRecording,
+	rawTimeMS: number,
+	prepared: PreparedReplay = prepareReplay(recording),
+): ReplayFrame {
 	const durationMS = Math.max(1, recording.duration_ms);
 	const t = Math.max(0, Math.min(durationMS, Math.round(rawTimeMS)));
 
-	const leases = buildLeases(recording);
-	const milestones = buildMilestones(recording, leases);
+	const { milestones, leasesByMachine, sortedRunners } = prepared;
 
 	const acceptedByMachine = new Map<number, number>();
 	let waiting = 0;
@@ -335,101 +358,92 @@ export function stateAt(recording: ReplayRecording, rawTimeMS: number): ReplayFr
 	const killedAtMS = recording.killed.at_ms;
 	const killedVisible = killedAtMS !== null && t >= killedAtMS;
 
-	const leasesByMachine = new Map<number, LeaseSpan[]>();
-	for (const l of leases) {
-		const list = leasesByMachine.get(l.machine);
-		if (list) list.push(l);
-		else leasesByMachine.set(l.machine, [l]);
-	}
+	const lanes: MachineLaneState[] = sortedRunners.map((r) => {
+		const machineLeases = leasesByMachine.get(r.machine) ?? [];
+		const isKilled = r.machine === recording.killed.machine;
+		const isLate = r.machine === recording.late_machine;
+		const bars: MachineBar[] = [];
+		let activeLease: LeaseSpan | null = null;
+		let hasFutureLease = false;
 
-	const lanes: MachineLaneState[] = [...recording.runners]
-		.sort((a, b) => a.machine - b.machine)
-		.map((r) => {
-			const machineLeases = leasesByMachine.get(r.machine) ?? [];
-			const isKilled = r.machine === recording.killed.machine;
-			const isLate = r.machine === recording.late_machine;
-			const bars: MachineBar[] = [];
-			let activeLease: LeaseSpan | null = null;
-			let hasFutureLease = false;
-
-			for (const l of machineLeases) {
-				if (l.startMS > t) {
-					hasFutureLease = true;
-					continue;
-				}
-				if (t < l.endMS) {
-					activeLease = l;
-					const dying = isKilled && killedVisible && l.leaseID === recording.killed.lease_id;
-					bars.push({
-						leaseID: l.leaseID,
-						startMS: l.startMS,
-						drawEndMS: t,
-						endMS: l.endMS,
-						kind: dying ? "dying" : "running",
-						fileCount: l.files.length,
-						isRetry: l.isRetry,
-						firstFile: l.files[0] ?? "",
-					});
-				} else {
-					const kind: BarKind =
-						l.finalStatus === "expired" ? "expired" : l.isRetry ? "retried" : "passed";
-					bars.push({
-						leaseID: l.leaseID,
-						startMS: l.startMS,
-						drawEndMS: l.endMS,
-						endMS: l.endMS,
-						kind,
-						fileCount: l.files.length,
-						isRetry: l.isRetry,
-						firstFile: l.files[0] ?? "",
-					});
-				}
+		for (const l of machineLeases) {
+			if (l.startMS > t) {
+				hasFutureLease = true;
+				continue;
 			}
-
-			let statusKind: LaneStatusKind;
-			let statusText: string;
-
-			if (isKilled && killedVisible) {
-				if (activeLease) {
-					const leftS = Math.max(0, (activeLease.endMS - t) / 1000).toFixed(1);
-					statusKind = "killed";
-					statusText = `killed · expires in ${leftS}s`;
-				} else {
-					statusKind = "offline";
-					statusText = "offline (killed)";
-				}
-			} else if (activeLease) {
-				if (activeLease.isRetry) {
-					statusKind = "retried";
-					statusText = `retry · ${shortFileName(activeLease.files[0] ?? "")}`;
-				} else {
-					statusKind = "running";
-					statusText = `${activeLease.files.length} in batch`;
-				}
-			} else if (t < r.first_ms) {
-				statusKind = "idle";
-				statusText = isLate ? "starts late" : "starting";
-			} else if (t < durationMS && hasFutureLease) {
-				statusKind = "idle";
-				statusText = "requesting batch";
+			if (t < l.endMS) {
+				activeLease = l;
+				const dying = isKilled && killedVisible && l.leaseID === recording.killed.lease_id;
+				bars.push({
+					leaseID: l.leaseID,
+					startMS: l.startMS,
+					drawEndMS: t,
+					endMS: l.endMS,
+					kind: dying ? "dying" : "running",
+					fileCount: l.files.length,
+					isRetry: l.isRetry,
+					firstFile: l.files[0] ?? "",
+				});
 			} else {
-				statusKind = "done";
-				statusText = "done";
+				const kind: BarKind =
+					l.finalStatus === "expired" ? "expired" : l.isRetry ? "retried" : "passed";
+				bars.push({
+					leaseID: l.leaseID,
+					startMS: l.startMS,
+					drawEndMS: l.endMS,
+					endMS: l.endMS,
+					kind,
+					fileCount: l.files.length,
+					isRetry: l.isRetry,
+					firstFile: l.files[0] ?? "",
+				});
 			}
+		}
 
-			return {
-				machine: r.machine,
-				speed: r.speed,
-				firstMS: r.first_ms,
-				isLate,
-				isKilled,
-				acceptedAtT: acceptedByMachine.get(r.machine) ?? 0,
-				totalAccepted: r.accepted,
-				statusKind,
-				statusText,
-				bars,
-			};
-		});
+		let statusKind: LaneStatusKind;
+		let statusText: string;
+
+		if (isKilled && killedVisible) {
+			if (activeLease) {
+				const leftS = Math.max(0, (activeLease.endMS - t) / 1000).toFixed(1);
+				statusKind = "killed";
+				statusText = `killed · expires in ${leftS}s`;
+			} else {
+				statusKind = "offline";
+				statusText = "offline (killed)";
+			}
+		} else if (activeLease) {
+			if (activeLease.isRetry) {
+				statusKind = "retried";
+				statusText = `retry · ${shortFileName(activeLease.files[0] ?? "")}`;
+			} else {
+				statusKind = "running";
+				statusText = `${activeLease.files.length} in batch`;
+			}
+		} else if (t < r.first_ms) {
+			statusKind = "idle";
+			statusText = isLate ? "starts late" : "starting";
+		} else if (t < durationMS && hasFutureLease) {
+			statusKind = "idle";
+			statusText = "requesting batch";
+		} else {
+			statusKind = "done";
+			statusText = "done";
+		}
+
+		return {
+			machine: r.machine,
+			speed: r.speed,
+			firstMS: r.first_ms,
+			isLate,
+			isKilled,
+			acceptedAtT: acceptedByMachine.get(r.machine) ?? 0,
+			totalAccepted: r.accepted,
+			statusKind,
+			statusText,
+			bars,
+		};
+	});
 
 	let activeMilestoneIndex = 0;
 	for (let i = 0; i < milestones.length; i++) {

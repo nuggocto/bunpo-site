@@ -127,7 +127,10 @@ main() {
 			tmp_dir=""
 		fi
 	}
-	trap cleanup EXIT HUP INT TERM
+	trap cleanup EXIT
+	trap 'exit 129' HUP
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
 
 	tmp_dir=$(mktemp -d) || fail "could not create temporary directory"
 
@@ -217,7 +220,7 @@ export function renderInstallPs1(version: string, checksums: ReleaseChecksums): 
 		throw "Invalid BUNPO_VERSION '$version' (expected vX.Y.Z or vX.Y.Z-rc.N)"
 	}
 
-	$archRaw = $env:PROCESSOR_ARCHITECTURE
+	$archRaw = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 	switch ($archRaw) {
 		"AMD64" { $arch = "amd64" }
 		"ARM64" { $arch = "arm64" }

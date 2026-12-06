@@ -163,6 +163,13 @@ describe("site content & data integrity", () => {
 		expect(bad).toEqual([]);
 	});
 
+	test("install scripts handle POSIX signals and WOW64 PowerShell architecture", () => {
+		expect(INSTALL_SH).toContain("trap cleanup EXIT\n");
+		expect(INSTALL_SH).toContain("trap 'exit 130' INT\n");
+		expect(INSTALL_SH).toContain("trap 'exit 143' TERM\n");
+		expect(INSTALL_PS1).toContain("$env:PROCESSOR_ARCHITEW6432");
+	});
+
 	test("security.txt names both contacts and expires within a year", () => {
 		// RFC 9116: Contact and Expires are required, and Expires should be under a year away.
 		expect(SECURITY_TXT).toContain("Contact: mailto:security@bunpo.org\n");
