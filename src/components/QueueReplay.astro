@@ -350,7 +350,11 @@ const symbolFor = (kind: string) => {
 		</p>
 	</div>
 
-	<script type="application/json" data-replay-json set:html={JSON.stringify(recording)} />
+	<script
+		type="application/json"
+		data-replay-json
+		set:html={JSON.stringify(recording).replace(/</g, "\\u003c")}
+	/>
 </div>
 
 <script>
