@@ -35,7 +35,13 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 			}
 		</ul>
 
-		<div class="table-wrap" tabindex="0" style="margin-top: 2.25rem;">
+		<div
+			class="table-wrap"
+			tabindex="0"
+			role="region"
+			aria-label="Test runner guide summary"
+			style="margin-top: 2.25rem;"
+		>
 			<table>
 				<thead>
 					<tr>

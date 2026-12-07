@@ -41,7 +41,12 @@ import Base from "../layouts/Base.astro";
 					<code>.github/workflows/e2e.yml</code> from the Playwright guide alone: 68 specs,
 					232 cases, Docker Compose per runner, across one x64 runner and one ARM64 runner.
 				</p>
-				<div class="table-wrap" tabindex="0">
+				<div
+					class="table-wrap"
+					tabindex="0"
+					role="region"
+					aria-label="Playwright GitHub Actions trial results"
+				>
 					<table>
 						<thead>
 							<tr>
@@ -104,7 +109,12 @@ import Base from "../layouts/Base.astro";
 					(~59s after rerunning two
 					noisy shards).
 				</p>
-				<div class="table-wrap" tabindex="0">
+				<div
+					class="table-wrap"
+					tabindex="0"
+					role="region"
+					aria-label="Local production suite trial results"
+				>
 					<table>
 						<thead>
 							<tr>
@@ -201,7 +211,12 @@ import Base from "../layouts/Base.astro";
 					per machine). The declared target is predicted slowest / fastest ≤ 1.10 on the
 					Many files suite.
 				</p>
-				<div class="table-wrap" tabindex="0">
+				<div
+					class="table-wrap"
+					tabindex="0"
+					role="region"
+					aria-label="Synthetic suite benchmark results"
+				>
 					<table>
 						<thead>
 							<tr>
@@ -260,7 +275,12 @@ import Base from "../layouts/Base.astro";
 					runs (8-core Linux x86-64), the <code>v0.1.0</code> release binaries, and the
 					live GitHub Actions trial:
 				</p>
-				<div class="table-wrap" tabindex="0">
+				<div
+					class="table-wrap"
+					tabindex="0"
+					role="region"
+					aria-label="CLI overhead and binary size measurements"
+				>
 					<table>
 						<thead>
 							<tr>

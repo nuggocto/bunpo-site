@@ -65,7 +65,12 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 					<code>bunpo verify</code>) needs no server, avoids extra runner startups, and works on
 					fork pull requests without secrets.
 				</p>
-				<div class="table-wrap" tabindex="0">
+				<div
+					class="table-wrap"
+					tabindex="0"
+					role="region"
+					aria-label="Static splitting versus live queue"
+				>
 					<table>
 						<thead>
 							<tr>
@@ -155,7 +160,13 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 					</li>
 				</ul>
 
-				<div class="table-wrap" tabindex="0" style="margin-top: 1.5rem;">
+				<div
+					class="table-wrap"
+					tabindex="0"
+					role="region"
+					aria-label="Cloudflare Workers Free trial measurements"
+					style="margin-top: 1.5rem;"
+				>
 					<table>
 						<thead>
 							<tr>

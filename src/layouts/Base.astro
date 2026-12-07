@@ -1,22 +1,13 @@
 ---
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-ext-400.css";
-import "@fontsource/ibm-plex-mono/latin-ext-500.css";
-import "@fontsource/ibm-plex-mono/latin-ext-600.css";
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-sans/latin-ext-400.css";
-import "@fontsource/ibm-plex-sans/latin-ext-500.css";
-import "@fontsource/ibm-plex-sans/latin-ext-600.css";
-import "@fontsource/newsreader/latin-400.css";
-import "@fontsource/newsreader/latin-500.css";
-import "@fontsource/newsreader/latin-600.css";
-import "@fontsource/newsreader/latin-ext-400.css";
-import "@fontsource/newsreader/latin-ext-500.css";
-import "@fontsource/newsreader/latin-ext-600.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/newsreader/400.css";
+import "@fontsource/newsreader/500.css";
+import "@fontsource/newsreader/600.css";
 import "../styles/global.css";
 import { LATEST_VERSION } from "../data/releases";
 import { asset } from "../lib/asset";
@@ -172,20 +163,6 @@ const isCurrent = (href: string, external?: boolean) =>
 			</div>
 		</footer>
 
-		<script>
-			const mobileNav = document.querySelector<HTMLDetailsElement>("[data-mobile-nav]");
-			if (mobileNav) {
-				document.addEventListener("click", (e) => {
-					if (mobileNav.open && e.target instanceof Node && !mobileNav.contains(e.target)) {
-						mobileNav.open = false;
-					}
-				});
-				document.addEventListener("keydown", (e) => {
-					if (e.key === "Escape" && mobileNav.open) {
-						mobileNav.open = false;
-					}
-				});
-			}
-		</script>
+		<script type="module" src={asset("/scripts/mobile-nav.js")}></script>
 	</body>
 </html>

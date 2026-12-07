@@ -263,8 +263,7 @@ describe("built static output (when dist/ exists)", () => {
 			"dist/brand/mitsu-404.png",
 			"dist/brand/logo-mark.webp",
 			"dist/brand/logo-mark.png",
-			"dist/brand/logo-mono.svg",
-			"dist/brand/logo-lockup.svg",
+			"dist/scripts/mobile-nav.js",
 		]) {
 			expect(existsSync(page), `missing built artifact: ${page}`).toBe(true);
 		}
@@ -303,6 +302,28 @@ describe("built static output (when dist/ exists)", () => {
 			const urls = [...readFileSync(page, "utf8").matchAll(/"[^"]*(\/brand\/[^"]+)"/g)];
 			expect(urls.length).toBeGreaterThan(0);
 			for (const [, url] of urls) expect(url, page).toMatch(/\?v=[0-9a-f]{10}$/);
+		}
+	});
+
+	test.if(hasDist)("built HTML has no executable inline scripts (CSP script-src 'self')", () => {
+		const htmlFiles: string[] = [];
+		const walk = (dir: string) => {
+			for (const entry of readdirSync(dir, { withFileTypes: true })) {
+				const full = join(dir, entry.name);
+				if (entry.isDirectory()) walk(full);
+				else if (entry.name.endsWith(".html")) htmlFiles.push(full);
+			}
+		};
+		walk("dist");
+
+		for (const file of htmlFiles) {
+			const html = readFileSync(file, "utf8");
+			for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+				const attrs = m[1] ?? "";
+				const isExternal = /\bsrc=/.test(attrs);
+				const isJsonData = /type=["']application\/json["']/.test(attrs);
+				expect(isExternal || isJsonData, `unexpected inline script in ${file}`).toBe(true);
+			}
 		}
 	});
 

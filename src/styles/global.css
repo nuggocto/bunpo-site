@@ -1805,7 +1805,7 @@ td {
 }
 
 .replay-lane-status[data-kind="running"] {
-	color: var(--amber);
+	color: var(--honey);
 }
 
 .replay-lane-status[data-kind="retried"] {
