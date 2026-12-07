@@ -23,13 +23,14 @@ Reads test file paths from standard input (cleaned to canonical POSIX form, so `
 find tests -name 'test_*.py' | bunpo split --index 0 --total 4
 ```
 
-| Flag       | Default                  | Description                                                                                                        |
-| ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `--dir`    | `.bunpo`                 | Directory for Bunpō's files                                                                                        |
-| `--index`  | `BUNPO_INDEX` or CI env  | This machine's 0-based index (`0` to `total-1`)                                                                    |
-| `--total`  | `BUNPO_TOTAL` or CI env  | Number of parallel machines (`1` to `256`; optional with `--plan`, still cross-checked if set)                     |
-| `--plan`   | `false`                  | Take this machine's share from `plan.json` instead of stdin (fails exit `1` if `plan.json` has a different run ID) |
-| `--run-id` | `BUNPO_RUN_ID` or CI env | Identifier for this CI run (empty when unset locally; explicit `""` is exit `2`)                                   |
+| Flag       | Default                  | Description                                                                                                                                                                                                                      |
+| ---------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dir`    | `.bunpo`                 | Directory for Bunpō's files                                                                                                                                                                                                      |
+| `--index`  | `BUNPO_INDEX` or CI env  | This machine's 0-based index (`0` to `total-1`)                                                                                                                                                                                  |
+| `--total`  | `BUNPO_TOTAL` or CI env  | Number of parallel machines (`1` to `256`; optional with `--plan`, still cross-checked if set)                                                                                                                                   |
+| `--speeds` | `BUNPO_SPEEDS`           | Comma-separated positive decimal speed per machine relative to a speed-`1` reference (e.g. `1.6,1`; optional spaces around commas; higher is faster). Rejected with `--plan` (inherited `BUNPO_SPEEDS` is ignored with `--plan`) |
+| `--plan`   | `false`                  | Take this machine's share from `plan.json` instead of stdin (fails exit `1` if `plan.json` has a different run ID)                                                                                                               |
+| `--run-id` | `BUNPO_RUN_ID` or CI env | Identifier for this CI run (empty when unset locally; explicit `""` is exit `2`)                                                                                                                                                 |
 
 ### `bunpo plan`
 
@@ -39,15 +40,16 @@ Reads the full test list from standard input, splits once for all machines, and 
 find tests -name 'test_*.py' | bunpo plan --total 4
 ```
 
-| Flag       | Default                  | Description                                                                        |
-| ---------- | ------------------------ | ---------------------------------------------------------------------------------- |
-| `--dir`    | `.bunpo`                 | Directory for Bunpō's files                                                        |
-| `--total`  | `BUNPO_TOTAL`            | Number of parallel machines (`1` to `256`; ignores CI provider totals)             |
-| `--run-id` | `BUNPO_RUN_ID` or CI env | Identifier for this CI run, written into `plan.json` and checked by `split --plan` |
+| Flag       | Default                  | Description                                                                                                                                          |
+| ---------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--dir`    | `.bunpo`                 | Directory for Bunpō's files                                                                                                                          |
+| `--total`  | `BUNPO_TOTAL`            | Number of parallel machines (`1` to `256`; ignores CI provider totals)                                                                               |
+| `--speeds` | `BUNPO_SPEEDS`           | Comma-separated positive decimal speed per machine relative to a speed-`1` reference (e.g. `1.6,1`; optional spaces around commas; higher is faster) |
+| `--run-id` | `BUNPO_RUN_ID` or CI env | Identifier for this CI run, written into `plan.json` and checked by `split --plan`                                                                   |
 
 ### `bunpo record`
 
-Reads one or more JUnit XML or two-column timing reports, checks reported files against `manifest-<index>.json`, and writes `report-<index>.json` into `--dir`. Fails with exit `1` if some reported files were not assigned to this machine (or if the machine was assigned no tests but reports name files), and with exit `2` if none of the reported files match the manifest (likely wrong `--index`, `--file-from`, or `--path-prefix`).
+Reads one or more JUnit XML or two-column timing reports, checks reported files against `manifest-<index>.json`, scales observed durations by the machine's speed factor from the manifest back to speed-`1` baseline units (rounded half-up once per file), and writes `report-<index>.json` into `--dir`. Fails with exit `1` if some reported files were not assigned to this machine (or if the machine was assigned no tests but reports name files), and with exit `2` if none of the reported files match the manifest (likely wrong `--index`, `--file-from`, or `--path-prefix`) or if a scaled duration exceeds 30 days.
 
 ```sh
 bunpo record --index 0 junit.xml
@@ -159,17 +161,18 @@ bunpo-server --addr 127.0.0.1:8080 --data /var/lib/bunpo
 
 ## Environment variables
 
-| Variable                                      | Used by                                            | Purpose                                                                                                                                                                      |
-| --------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BUNPO_INDEX`                                 | `split`, `record`, `--queue`                       | Portable 0-based machine index (`0` to `255`). Overrides CI provider variables; overridden by `--index`.                                                                     |
-| `BUNPO_TOTAL`                                 | `split`, `plan`, `record` (cross-check), `--queue` | Portable machine count (`1` to `256`). Overrides CI provider variables; overridden by `--total`.                                                                             |
-| `BUNPO_RUN_ID`                                | `split`, `plan`, `--queue --status`                | Portable CI run identifier (1 to 256 bytes, valid UTF-8, no control characters, not only whitespace). Overrides CI provider variables; overridden by `--run-id`.             |
-| `BUNPO_QUEUE_TOKEN`                           | `bunpo --queue`, `bunpo-server`                    | Write bearer token (`>= 16` bytes, distinct from read token). Fallback for `--status`. Stripped from child test command environments.                                        |
-| `BUNPO_QUEUE_READ_TOKEN`                      | `bunpo --queue --status`, `bunpo-server`           | Read-only bearer token (`>= 16` bytes, distinct from write token). Preferred by `--status` and used in the browser dashboard. Stripped from child test command environments. |
-| `BUNPO_TESTS_FILE`                            | Child command of `bunpo --queue`                   | Absolute path to the newline-delimited list of test files in the current lease (e.g. `.bunpo/queue-<runner-id>.txt`).                                                        |
-| `GITHUB_ACTIONS`                              | `bunpo`                                            | When `true`, formats warnings, errors, and notices as GitHub Actions workflow commands (`::warning::`, `::error::`, `::notice::`) and tailors missing-flag hints.            |
-| `GITHUB_STEP_SUMMARY`                         | `merge`, `--queue --status`                        | Path to append a bounded Markdown summary (at most 64 KiB). Treated strictly as an output sink (never changes `timings.json` or exit codes; write errors only warn).         |
-| `NO_COLOR`, `COLORTERM`, `TERM`, `WT_SESSION` | `bunpo`                                            | Control ANSI label colors on terminal stderr (`NO_COLOR` non-empty or `TERM=dumb` disables color; `COLORTERM=truecolor` or `24bit` enables truecolor).                       |
+| Variable                                      | Used by                                            | Purpose                                                                                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BUNPO_INDEX`                                 | `split`, `record`, `--queue`                       | Portable 0-based machine index (`0` to `255`). Overrides CI provider variables; overridden by `--index`.                                                                             |
+| `BUNPO_TOTAL`                                 | `split`, `plan`, `record` (cross-check), `--queue` | Portable machine count (`1` to `256`). Overrides CI provider variables; overridden by `--total`.                                                                                     |
+| `BUNPO_SPEEDS`                                | `split`, `plan`                                    | Comma-separated positive decimal speed factors per machine relative to speed `1` (e.g. `1.6,1`; optional spaces around commas). Overridden by `--speeds`; ignored by `split --plan`. |
+| `BUNPO_RUN_ID`                                | `split`, `plan`, `--queue --status`                | Portable CI run identifier (1 to 256 bytes, valid UTF-8, no control characters, not only whitespace). Overrides CI provider variables; overridden by `--run-id`.                     |
+| `BUNPO_QUEUE_TOKEN`                           | `bunpo --queue`, `bunpo-server`                    | Write bearer token (`>= 16` bytes, distinct from read token). Fallback for `--status`. Stripped from child test command environments.                                                |
+| `BUNPO_QUEUE_READ_TOKEN`                      | `bunpo --queue --status`, `bunpo-server`           | Read-only bearer token (`>= 16` bytes, distinct from write token). Preferred by `--status` and used in the browser dashboard. Stripped from child test command environments.         |
+| `BUNPO_TESTS_FILE`                            | Child command of `bunpo --queue`                   | Absolute path to the newline-delimited list of test files in the current lease (e.g. `.bunpo/queue-<runner-id>.txt`).                                                                |
+| `GITHUB_ACTIONS`                              | `bunpo`                                            | When `true`, formats warnings, errors, and notices as GitHub Actions workflow commands (`::warning::`, `::error::`, `::notice::`) and tailors missing-flag hints.                    |
+| `GITHUB_STEP_SUMMARY`                         | `merge`, `--queue --status`                        | Path to append a bounded Markdown summary (at most 64 KiB). Treated strictly as an output sink (never changes `timings.json` or exit codes; write errors only warn).                 |
+| `NO_COLOR`, `COLORTERM`, `TERM`, `WT_SESSION` | `bunpo`                                            | Control ANSI label colors on terminal stderr (`NO_COLOR` non-empty or `TERM=dumb` disables color; `COLORTERM=truecolor` or `24bit` enables truecolor).                               |
 
 ### CI provider detection (index, total, and run ID)
 
@@ -188,8 +191,8 @@ For each value, precedence is: **explicit flag > `BUNPO_*` > CI provider**. An e
 
 Command rules:
 
-- `bunpo split`: resolves index, total, and run ID from flags, `BUNPO_*`, or CI provider. Fails with exit `2` if index came from a CI provider whose total differs from an explicit `--total` or `BUNPO_TOTAL`. With `--plan`, total is checked against `plan.json` (exit `2`) and the resolved run ID must equal `plan.json`'s `run_id` (exit `1` otherwise).
-- `bunpo plan`: reads `--total` or `BUNPO_TOTAL` only (ignoring CI provider totals, since upfront plan jobs are not parallel), and resolves run ID from `--run-id`, `BUNPO_RUN_ID`, or CI provider.
+- `bunpo split`: resolves index, total, speeds, and run ID from flags, `BUNPO_*`, or CI provider. Fails with exit `2` if index came from a CI provider whose total differs from an explicit `--total` or `BUNPO_TOTAL`. When any speed differs from `1`, canonical decimal speeds are hashed into the digest so every machine agrees on both the split and the speed-`1` recording baseline. Pick one machine class as speed `1` and keep it consistent across runs (changing which machine is `1` shifts stored baseline times until the 5-sample median refills), and do not share one `timings.json` between `--speeds` runs and unscaled runs from non-speed-`1` machines or `--queue --status`. With `--plan`, total is checked against `plan.json` (exit `2`), an explicit `--speeds` flag exits `2` (inherited `BUNPO_SPEEDS` is ignored), and the resolved run ID must equal `plan.json`'s `run_id` (exit `1` otherwise).
+- `bunpo plan`: reads `--total`/`BUNPO_TOTAL` (ignoring CI provider totals, since upfront plan jobs are not parallel), `--speeds`/`BUNPO_SPEEDS`, and resolves run ID from `--run-id`, `BUNPO_RUN_ID`, or CI provider.
 - `bunpo record`: resolves index only and copies `run_id` directly from `manifest-<index>.json` (never reads `BUNPO_RUN_ID` or provider run IDs). Cross-checks the manifest's machine count against a detected total only when the index itself came from the environment.
 - `bunpo --queue`: in worker mode, an explicit `--total` or `BUNPO_TOTAL` wins over a differing CI provider total (allowing mixed fleets to share one build) and drops the provider index with an info line on stderr; `--run-id` is rejected with exit `2` without `--status`. With `--status`, Bunpō ignores index/total variables and resolves the run ID like `split` (never falling back to `--build`), stamping it into `report-0.json`.
 - `bunpo verify` and `bunpo merge`: never read or validate CI environment variables, so cross-workflow artifact jobs (such as GitHub `workflow_run`) and local inspection of downloaded artifacts work unchanged. Instead, they require every manifest (`verify`) or report (`merge`) to carry the same `run_id` and fail with exit `1` naming the machines per run ID otherwise.
@@ -199,7 +202,7 @@ Run ID caveats:
 - **Multiple merges in one CI run:** If a single workflow runs two sequential `bunpo merge` steps into the _same_ `timings.json` (for example, unit tests followed by E2E tests sharing one cache), both inherit the same provider run ID and the second `merge` will skip as already merged. Pass distinct `--run-id` values (such as `"$GITHUB_RUN_ID-unit"` and `"$GITHUB_RUN_ID-e2e"`) or use separate caches.
 - **Residual windows without environment checks in `verify`/`merge`:** Because `verify` and `merge` check agreement across files rather than comparing against the current CI environment, two narrow reused-directory cases remain outside run-ID detection: (1) every shard failed before `split` so a complete stale set from an earlier _unmerged_ failed run survives untouched, and (2) single-machine runs (`machines == 1`, including `--queue --status` if `--status` did not run to clear `report-0.json`). Clean `.bunpo/` between runs on persistent self-hosted runners if your workflow can reach `verify` or `merge` when zero shards ran `split`.
 
-On CI systems without built-in parallel index environment variables, set `BUNPO_INDEX` and `BUNPO_TOTAL` in the job environment (or set `BUNPO_TOTAL` at the workflow's top-level `env:` so an upfront `bunpo plan` job and the matrix jobs share it). Complete tested workflow guides live in [CI platform guides](/guides#other-ci):
+On CI systems without built-in parallel index environment variables, set `BUNPO_INDEX` and `BUNPO_TOTAL` in the job environment (or set `BUNPO_TOTAL` at the workflow's top-level `env:` so an upfront `bunpo plan` job and the matrix jobs share it). Complete tested workflow guides live in [docs/ci/](/guides#other-ci):
 
 - **GitHub Actions:**
 
@@ -208,21 +211,21 @@ On CI systems without built-in parallel index environment variables, set `BUNPO_
     BUNPO_INDEX: ${{ strategy.job-index }}
     BUNPO_TOTAL: ${{ strategy.job-total }}
   ```
-- **Forgejo and Gitea Actions** ([Forgejo and Gitea Actions guide](/ci/forgejo)):
+- **Forgejo and Gitea Actions** ([docs/ci/forgejo.md](/ci/forgejo)):
 
   ```yaml
   env:
     BUNPO_INDEX: ${{ matrix.shard }}
     BUNPO_TOTAL: "4"
   ```
-- **Woodpecker CI** ([Woodpecker CI guide](/ci/woodpecker), with a `matrix.SHARD` list):
+- **Woodpecker CI** ([docs/ci/woodpecker.md](/ci/woodpecker), with a `matrix.SHARD` list):
 
   ```yaml
   environment:
     BUNPO_INDEX: ${SHARD}
     BUNPO_TOTAL: "4"
   ```
-- **Jenkins** ([Jenkins guide](/ci/jenkins), inside a declarative `matrix` with an `axis { name 'SHARD' ... }`, whose values are exposed as environment variables):
+- **Jenkins** ([docs/ci/jenkins.md](/ci/jenkins), inside a declarative `matrix` with an `axis { name 'SHARD' ... }`, whose values are exposed as environment variables):
 
   ```groovy
   environment {
@@ -235,13 +238,13 @@ On CI systems without built-in parallel index environment variables, set `BUNPO_
 
 Every command opens `--dir` (default `.bunpo`) via `os.Root`, preventing path traversal or symlink escape.
 
-| File                    | Format version               | Written by                                     | Read by                                        | Purpose                                                                                                                    |
-| ----------------------- | ---------------------------- | ---------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `timings.json`          | Writes `2`, reads `1` or `2` | `merge`                                        | `split`, `plan`, `merge`, `summary`, `--queue` | Versioned per-file timing history (up to 5 samples/file; pruned after 30 merges unseen) and the last 30 `merged_runs` IDs. |
-| `plan.json`             | `2`                          | `plan`                                         | `split --plan`                                 | Precomputed shards, `run_id`, and input/timings digest shared across machines.                                             |
-| `manifest-<index>.json` | `2`                          | `split`                                        | `record`, `verify`                             | Machine's assigned files, machine count, `run_id`, and input/timings digest.                                               |
-| `report-<index>.json`   | `2`                          | `record`, `--queue --status` (`report-0.json`) | `merge`                                        | Per-file observed durations (and untimed failure markers) plus `run_id`; removed by `merge` after folding.                 |
-| `queue-<runner-id>.txt` | plain text                   | `--queue`                                      | Child test command (`BUNPO_TESTS_FILE`)        | Current leased batch's file paths, one per line; removed when `bunpo --queue` exits.                                       |
+| File                    | Format version               | Written by                                     | Read by                                        | Purpose                                                                                                                                      |
+| ----------------------- | ---------------------------- | ---------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timings.json`          | Writes `2`, reads `1` or `2` | `merge`                                        | `split`, `plan`, `merge`, `summary`, `--queue` | Versioned per-file timing history (up to 5 samples/file; pruned after 30 merges unseen) and the last 30 `merged_runs` IDs.                   |
+| `plan.json`             | `3`                          | `plan`                                         | `split --plan`                                 | Precomputed shards, `run_id`, per-machine `speeds`, and input/timings digest shared across machines.                                         |
+| `manifest-<index>.json` | `3`                          | `split`                                        | `record`, `verify`                             | Machine's assigned files, machine count, `run_id`, `speed`, and input/timings digest.                                                        |
+| `report-<index>.json`   | `3`                          | `record`, `--queue --status` (`report-0.json`) | `merge`                                        | Per-file observed durations (normalized to speed-`1` baseline, plus untimed failure markers) and `run_id`; removed by `merge` after folding. |
+| `queue-<runner-id>.txt` | plain text                   | `--queue`                                      | Child test command (`BUNPO_TESTS_FILE`)        | Current leased batch's file paths, one per line; removed when `bunpo --queue` exits.                                                         |
 
 **Upgrading `timings.json` from version 1 to version 2:** Bunpō reads existing version 1 timing caches (treating them as having no recorded `merged_runs`) and writes version 2 on the next `merge`. Because older `v0.1.x` binaries only read version 1, any branch still pinned to `v0.1.x` that restores a cache written by `v0.2.0` will fail with `timing file version 2; this build reads version 1`. Upgrade every branch sharing the cache, or bump the cache key prefix (for example from `bunpo-timings-` to `bunpo-timings-v2-`).
 
@@ -249,10 +252,11 @@ Every command opens `--dir` (default `.bunpo`) via `os.Root`, preventing path tr
 
 Static mode needs no server, starts each test runner only once per machine, and works on fork pull requests without secrets. Live queue mode runs a self-hosted queue server (`bunpo-server` or the Cloudflare Worker) and hands out batches as machines finish, reassigning work when a machine is slower, starts late, or gets killed.
 
-| Condition                                                | Recommended mode                              |
-| -------------------------------------------------------- | --------------------------------------------- |
-| Identical CI machines starting together                  | Static (`split`, `record`, `verify`, `merge`) |
-| Fork pull requests without repository secrets            | Static                                        |
-| Mixed-speed runners (x64 + ARM64, noisy hosts)           | Live queue (`--queue`)                        |
-| Runners starting minutes apart behind CI queues          | Live queue (`--queue`)                        |
-| Spot or preemptible runners that can be killed mid-build | Live queue (`--queue`)                        |
+| Condition                                                                  | Recommended mode                                                                |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Identical CI machines starting together                                    | Static (`split`, `record`, `verify`, `merge`)                                   |
+| Fork pull requests without repository secrets                              | Static                                                                          |
+| Mixed-speed runners with known ratios starting together (e.g. x64 + ARM64) | **Static** with `--speeds` (or live queue if start delays or noise also matter) |
+| Mixed-speed or noisy runners with unpredictable drift                      | Live queue (`--queue`)                                                          |
+| Runners starting minutes apart behind CI queues                            | Live queue (`--queue`)                                                          |
+| Spot or preemptible runners that can be killed mid-build                   | Live queue (`--queue`)                                                          |

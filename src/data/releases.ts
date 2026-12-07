@@ -19,9 +19,31 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.2.0";
+export const LATEST_VERSION = "v0.2.1";
 
 export const releases: Release[] = [
+	{
+		version: "v0.2.1",
+		date: "2026-12-07",
+		summary:
+			"Per-machine speed factors (--speeds and BUNPO_SPEEDS) for mixed-speed runners with record-time baseline normalization, plus Cloudflare Worker BuildIndex and status scan fixes.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v0.2.1",
+		notes: [
+			"Upgrading from v0.2.0: plan.json, manifest-<index>.json, and report-<index>.json move to version 3 to carry per-machine speed factors. Every job in one run must use the same Bunpō version. timings.json stays at version 2, so existing timing caches work without migration.",
+			"Added --speeds and BUNPO_SPEEDS on bunpo plan and bunpo split (comma-separated positive decimals relative to a speed-1 reference, such as --speeds 1.6,1). Dealing minimizes (load + duration) / speed in exact 128-bit integer arithmetic with no floats and hashes canonical speeds into the digest whenever any speed differs from 1; default speed-1 splits keep their exact previous digests.",
+			"bunpo record multiplies timed files by the machine's speed from manifest-<index>.json back to speed-1 baseline units (rounded half-up once per file), keeping repeated mixed-speed runs balanced instead of dividing fast-machine durations twice.",
+			"Speed-aware summary output shows predicted finish times per machine and checks dominance against the fastest machine's proportional share.",
+			"Fixed Cloudflare Worker BuildIndex to drop already-expired builds from in-memory state as well as SQLite, and capped decideStatus problem-list collection at 50 while scanning to match the Go server.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "e86cf8f891df57ef170aee7b0fef3dfbe5a49523579218be09a24a52c2f760f7",
+			"bunpo-linux-arm64": "3584fedf22d66b68f079f50020304b2916c43b2290c4125ca85bba39362403b4",
+			"bunpo-darwin-amd64": "dff44efaf77e557e20a3923eb1788e5d5054b0cd367dd837ac860c2f521191bf",
+			"bunpo-darwin-arm64": "4a4caa9853fb35a30c9f873be937f26f31980aa133b6c7b18bc4e1c1c43206e0",
+			"bunpo-windows-amd64.exe": "eaf581dbb2c158839ccab19df90522511b131b4778fe2406fac92439c7b2c97e",
+			"bunpo-windows-arm64.exe": "424c6b844847164f83c7ac71858606ac21b03c9c187e7400da0deb3096f3c9f4",
+		},
+	},
 	{
 		version: "v0.2.0",
 		date: "2026-12-07",

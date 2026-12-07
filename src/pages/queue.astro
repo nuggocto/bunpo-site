@@ -88,7 +88,11 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 								<td><strong>Static</strong></td>
 							</tr>
 							<tr>
-								<td>Mixed-speed runners (x64 + ARM64, noisy hosts)</td>
+								<td>Mixed-speed runners with known ratios starting together (e.g. x64 + ARM64)</td>
+								<td><strong>Static</strong> with <code>--speeds</code> (or live queue if start delays or noise also matter)</td>
+							</tr>
+							<tr>
+								<td>Mixed-speed or noisy hosts with unpredictable drift</td>
 								<td><strong>Live queue</strong> (<code>--queue</code>)</td>
 							</tr>
 							<tr>

@@ -81,8 +81,10 @@ import Base from "../layouts/Base.astro";
 				<p class="small muted">
 					The cold run had no timings, so its drop from 19m 47s comes from adding a second,
 					faster machine. In the warm run, Bunpō predicted 4m42s on both shards; actual Playwright wall was
-					3m 32s on x64 vs 6m 29s on ARM64, and another CI job queued x64 for 13m 09s. Static
-					file-level splitting assumes similar machines starting together.
+					3m 32s on x64 vs 6m 29s on ARM64, and another CI job queued x64 for 13m 09s. Since{" "}
+					<code>v0.2.1</code>, static mode handles known fixed speed ratios with{" "}
+					<code>--speeds</code> (and scales recorded times back to speed-1 units); for runners that
+					also start minutes apart behind CI queues, use <a href="/queue">live-queue mode</a>.
 				</p>
 			</div>
 		</div>
