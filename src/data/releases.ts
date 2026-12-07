@@ -19,9 +19,31 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.2.1";
+export const LATEST_VERSION = "v0.2.2";
 
 export const releases: Release[] = [
+	{
+		version: "v0.2.2",
+		date: "2026-12-07",
+		summary:
+			"Sub-file splitting via file::selector identifiers across static mode and the live queue, --case-from name for JUnit, skip markers in --format lines, and real-runner verified sub-file guides for pytest, RSpec, and Playwright.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v0.2.2",
+		notes: [
+			"Upgrading from v0.2.1: no timings.json, manifest, plan, run report, or queue protocol version bump is required. Identifiers containing :: are now split into file::selector, and splitting a dominant file requires either the guide's --format lines helper or --case-from name with --format junit.",
+			"Added sub-file splitting with file::selector identifiers across static mode (split, plan, record, verify, merge) and the live queue (--queue, bunpo-server, and Cloudflare Worker). Bunpō canonicalizes the file part, keeps the selector verbatim, and rejects mixing <file> and <file>::<selector> in one run while allowing both to coexist in timings.json.",
+			"Added opt-in --case-from name (with --format junit, on bunpo record and bunpo --queue) to key <testcase> elements from split files as file::name while keeping unsplit files aggregated by file.",
+			"Added a backwards-compatible skip marker to --format lines (path<ws>skip) so fully skipped files and cases stay seen and untimed in timings.json and report skipped in live-queue mode.",
+			"Added real-runner verified Splitting a dominant file sections to the pytest, RSpec (including it_behaves_like shared examples), and Playwright guides, tested in both static and live-queue modes by guidecheck.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "9cdce4620aa976d0413ff84f69c0861ebada190f9add633159acb4a682f282cb",
+			"bunpo-linux-arm64": "7cf4d6e4c8b833eefa3ab85fc4805f2a9f0b20e395995d4aec584f28b29e9750",
+			"bunpo-darwin-amd64": "204a727bc1c82ebfd97ac6b3856a07279b37c5122f6344c7530367d605758820",
+			"bunpo-darwin-arm64": "7f588087705a703adae26f7ccb348a8b732dfa3c54920d2e0cf94ab50e6fde91",
+			"bunpo-windows-amd64.exe": "1c2ecad53d6162ee7ef533e5741d145ac81cb53fe317e363fc9e62db2436e63e",
+			"bunpo-windows-arm64.exe": "4c735947449712daaffd8af6eb407a4cc2332205e8e9e58a1d8d82fa100f0328",
+		},
+	},
 	{
 		version: "v0.2.1",
 		date: "2026-12-07",

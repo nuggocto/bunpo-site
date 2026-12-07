@@ -17,7 +17,7 @@ Reference for `bunpo` and `bunpo-server`. `bunpo split` writes test file paths t
 
 ### `bunpo split`
 
-Reads test file paths from standard input (cleaned to canonical POSIX form, so `./a.py` is accepted as `a.py`) or `plan.json` with `--plan`, prints this machine's share to standard output, and writes `manifest-<index>.json` into `--dir`.
+Reads test identifiers from standard input — whole test files, Go packages, or sub-file cases in `file::selector` form (cleaned to canonical POSIX form on the file part, so `./a.py::test_one` is accepted as `a.py::test_one`; mixing `<file>` and `<file>::<selector>` in one run is rejected) — or reads `plan.json` with `--plan`, prints this machine's share to standard output, and writes `manifest-<index>.json` into `--dir`.
 
 ```sh
 find tests -name 'test_*.py' | bunpo split --index 0 --total 4
@@ -55,13 +55,14 @@ Reads one or more JUnit XML or two-column timing reports, checks reported files 
 bunpo record --index 0 junit.xml
 ```
 
-| Flag            | Default                 | Description                                                                  |
-| --------------- | ----------------------- | ---------------------------------------------------------------------------- |
-| `--dir`         | `.bunpo`                | Directory for Bunpō's files                                                  |
-| `--index`       | `BUNPO_INDEX` or CI env | This machine's 0-based index, matching `split`                               |
-| `--format`      | `junit`                 | Report format: `junit` (JUnit XML) or `lines` (`path<ws>ms` or `path<ws>-`)  |
-| `--file-from`   | `file`                  | Where JUnit XML keeps each test's file path: `file`, `classname`, or `suite` |
-| `--path-prefix` | `""`                    | Relative directory prepended to every path in the reports                    |
+| Flag            | Default                 | Description                                                                                                                |
+| --------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--dir`         | `.bunpo`                | Directory for Bunpō's files                                                                                                |
+| `--index`       | `BUNPO_INDEX` or CI env | This machine's 0-based index, matching `split`                                                                             |
+| `--format`      | `junit`                 | Report format: `junit` (JUnit XML) or `lines` (`path<ws>ms`, `path<ws>-`, or `path<ws>skip`)                               |
+| `--file-from`   | `file`                  | Where JUnit XML keeps each test's file path: `file`, `classname`, or `suite`                                               |
+| `--case-from`   | `""`                    | Match JUnit `<testcase name>` as `file::name` for files split into sub-file cases (`name` only; requires `--format junit`) |
+| `--path-prefix` | `""`                    | Relative directory prepended to every path in the reports (must not contain `::`)                                          |
 
 ### `bunpo merge`
 
@@ -122,23 +123,24 @@ find tests -name 'test_*.py' | \
 bunpo --queue "$BUNPO_QUEUE_URL" --build "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --status
 ```
 
-| Flag                    | Default                                    | Description                                                                                                     |
-| ----------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `--allow-insecure-http` | `false`                                    | Allow plain `http://` outside loopback (for private networks)                                                   |
-| `--build`               | _(required)_                               | Build identifier (`[A-Za-z0-9][A-Za-z0-9._-]{0,127}`, no `..`)                                                  |
-| `--build-timeout`       | `6h0m0s`                                   | Build deadline (`lease-ttl` to `24h`)                                                                           |
-| `--dir`                 | `.bunpo`                                   | Directory for `timings.json`, batch files, and `report-0.json`                                                  |
-| `--file-from`           | `file`                                     | Where JUnit XML keeps each test's file path: `file`, `classname`, or `suite`                                    |
-| `--format`              | `junit`                                    | Report format: `junit` or `lines`                                                                               |
-| `--index`               | `BUNPO_INDEX` or CI env (optional)         | Optional machine index metadata (`0` to `255`)                                                                  |
-| `--lease-ttl`           | `1m0s`                                     | Lease TTL duration (`10s` to `10m`, enforced by server)                                                         |
-| `--max-attempts`        | `3`                                        | Maximum attempts per test file (`1` to `10`)                                                                    |
-| `--max-batch`           | `200`                                      | Maximum test files per lease (`1` to `200`)                                                                     |
-| `--path-prefix`         | `""`                                       | Relative directory prepended to every path in the reports                                                       |
-| `--report`              | _(required in worker mode)_                | Report file path written by the command (repeatable)                                                            |
-| `--run-id`              | `BUNPO_RUN_ID` or CI env (`--status` only) | Identifier for this CI run written into `report-0.json` with `--status` (exit `2` if passed without `--status`) |
-| `--status`              | `false`                                    | Print verdict and write `report-0.json` when build finished with no unresolved tests or conflicts               |
-| `--total`               | `BUNPO_TOTAL` or CI env                    | Number of parallel machines in worker mode (`1` to `256`)                                                       |
+| Flag                    | Default                                    | Description                                                                                                                |
+| ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `--allow-insecure-http` | `false`                                    | Allow plain `http://` outside loopback (for private networks)                                                              |
+| `--build`               | _(required)_                               | Build identifier (`[A-Za-z0-9][A-Za-z0-9._-]{0,127}`, no `..`)                                                             |
+| `--build-timeout`       | `6h0m0s`                                   | Build deadline (`lease-ttl` to `24h`)                                                                                      |
+| `--case-from`           | `""`                                       | Match JUnit `<testcase name>` as `file::name` for files split into sub-file cases (`name` only; requires `--format junit`) |
+| `--dir`                 | `.bunpo`                                   | Directory for `timings.json`, batch files, and `report-0.json`                                                             |
+| `--file-from`           | `file`                                     | Where JUnit XML keeps each test's file path: `file`, `classname`, or `suite`                                               |
+| `--format`              | `junit`                                    | Report format: `junit` or `lines`                                                                                          |
+| `--index`               | `BUNPO_INDEX` or CI env (optional)         | Optional machine index metadata (`0` to `255`)                                                                             |
+| `--lease-ttl`           | `1m0s`                                     | Lease TTL duration (`10s` to `10m`, enforced by server)                                                                    |
+| `--max-attempts`        | `3`                                        | Maximum attempts per test file (`1` to `10`)                                                                               |
+| `--max-batch`           | `200`                                      | Maximum test files per lease (`1` to `200`)                                                                                |
+| `--path-prefix`         | `""`                                       | Relative directory prepended to every path in the reports (must not contain `::`)                                          |
+| `--report`              | _(required in worker mode)_                | Report file path written by the command (repeatable)                                                                       |
+| `--run-id`              | `BUNPO_RUN_ID` or CI env (`--status` only) | Identifier for this CI run written into `report-0.json` with `--status` (exit `2` if passed without `--status`)            |
+| `--status`              | `false`                                    | Print verdict and write `report-0.json` when build finished with no unresolved tests or conflicts                          |
+| `--total`               | `BUNPO_TOTAL` or CI env                    | Number of parallel machines in worker mode (`1` to `256`)                                                                  |
 
 ### `bunpo version` and `bunpo help`
 
@@ -233,6 +235,14 @@ On CI systems without built-in parallel index environment variables, set `BUNPO_
     BUNPO_TOTAL = "4"
   }
   ```
+
+## Sub-file identifiers (`file::selector`)
+
+Any command that reads a test list (`split`, `plan`, `verify`, `--queue`) accepts a mix of whole test files (`tests/test_fast.py`) and sub-file cases (`tests/test_slow.py::TestBox::test_one`) in one run:
+
+- Bunpō splits an identifier at the first `::`. The file part goes through normal path canonicalization; the selector must be non-empty valid UTF-8 with no NUL, CR, or LF and is kept verbatim (slashes, backslashes, spaces, and `..` inside parametrized names stay intact).
+- Mixing a whole file (`<file>`) and a case from that file (`<file>::<selector>`) in the same run is rejected across static mode, `merge`, and the live queue so the file cannot run twice. `timings.json` allows old `<file>` entries and new `<file>::<selector>` entries to coexist while a dominant file transitions.
+- To record timings, use `--format lines` (`path<ws>ms`, `path<ws>-` for failed, or `path<ws>skip` for skipped — note that trailing spaces/tabs in a selector cannot round-trip through `lines`) or `--case-from name` with `--format junit` when split files contain top-level `<testcase name="...">` cases. See the sub-file sections in the [pytest](/guides/pytest), [RSpec](/guides/rspec), and [Playwright](/guides/playwright) guides.
 
 ## Files in `.bunpo/`
 
