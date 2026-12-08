@@ -71,7 +71,7 @@ describe("site content & data integrity", () => {
 		expect(byTimingTotals).toEqual([17, 17]);
 	});
 
-	test("all thirteen runner guides exist and enforce bash pipefail + bunpo@v0", () => {
+	test("all fourteen runner guides exist and enforce bash pipefail + bunpo@v0", () => {
 		const expected = [
 			"bun.md",
 			"csharp.md",
@@ -85,6 +85,7 @@ describe("site content & data integrity", () => {
 			"playwright.md",
 			"pytest.md",
 			"rspec.md",
+			"swift.md",
 			"vitest.md",
 		];
 		const actual = readdirSync("src/content/guides").sort();
@@ -244,6 +245,7 @@ describe("built static output (when dist/ exists)", () => {
 			"dist/guides/csharp/index.html",
 			"dist/guides/dart/index.html",
 			"dist/guides/go/index.html",
+			"dist/guides/swift/index.html",
 			"dist/ci/gitlab/index.html",
 			"dist/ci/buildkite/index.html",
 			"dist/ci/circleci/index.html",

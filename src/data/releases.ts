@@ -19,9 +19,30 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.2.2";
+export const LATEST_VERSION = "v0.3.0";
 
 export const releases: Release[] = [
+	{
+		version: "v0.3.0",
+		date: "2026-12-08",
+		summary:
+			"Swift and iOS guide covering Swift packages (swift test) and build-once Xcode iOS/macOS workflows (xcodebuild + xcresulttool), completing the 0.3.0 milestone alongside speed factors and sub-file splitting.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v0.3.0",
+		notes: [
+			"Upgrading from v0.2.2: no CLI, timings.json, manifest, plan, run report, or queue protocol format changes.",
+			"Added the Swift and iOS guide covering Swift packages (swift test --parallel --xunit-output in static and live-queue modes, supporting Swift Testing @Suite, XCTestCase, and nested suites) and Xcode iOS/macOS apps (build-once xcodebuild build-for-testing, tar-archived build products, -enumerate-tests, bunpo plan, parallel macos-latest test-without-building -only-testing: shards, xcrun xcresulttool get test-results tests, and ubuntu-latest bunpo verify / merge).",
+			"Added Swift 6 golden fixtures (swift:6.4.3-noble), TestGolden/swift, TestRecordRealReports/swift, all 11 static and live-queue guidecheck scenarios, and TestSwiftXcodeWorkflowSyntax.",
+			"Verified the Xcode iOS build-once workflow on GitHub Actions macos-latest (Xcode 26.6) and published the trial record.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "153d4d2bd5dc37d0dbe964a9c854f7d7bb752904c5445fe0c1802a7973ffa171",
+			"bunpo-linux-arm64": "40dc161fe44d8fd875890334a77b321e2413107e6b432f6b6240aed6088a27de",
+			"bunpo-darwin-amd64": "4f4e7712faf3bb756167cea5765f20aea77da3a428c41a0b067e27baf631537f",
+			"bunpo-darwin-arm64": "4cda1f9790d3a666734f46b0b0d1d511dc3e8835c4e65a807fafad2da057a037",
+			"bunpo-windows-amd64.exe": "9e97768fac332b7cbfca6fe3836bf4e55f219a06da8820c3ca9923eae2852a0f",
+			"bunpo-windows-arm64.exe": "1fdfe9742aa2605eeb876615689cc2ec0877143f6ef1cb488ae122e6fc36f195",
+		},
+	},
 	{
 		version: "v0.2.2",
 		date: "2026-12-07",

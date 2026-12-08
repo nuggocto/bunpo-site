@@ -8,7 +8,7 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 
 <Base
 	title="Runner and CI guides — Bunpō"
-	description="Complete tested workflows for 13 test runners and 6 CI platforms beyond GitHub Actions."
+	description="Complete tested workflows for 14 test runners and 6 CI platforms beyond GitHub Actions."
 >
 	<span class="eyebrow">guides</span>
 	<h1>Setup guides by test runner</h1>
@@ -130,14 +130,20 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 						<td>Package import paths (<code>go list</code>)</td>
 						<td><code>--format lines</code></td>
 					</tr>
+					<tr>
+						<td><a href="/guides/swift">Swift and iOS</a></td>
+						<td>Built-in xUnit XML / <code>xcresulttool</code></td>
+						<td>Anchored <code>--filter</code> / <code>-only-testing:</code></td>
+						<td><code>--file-from classname</code> / <code>--format lines</code></td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
 
 		<p class="small muted">
 			Using another runner? Write one <code>&lt;path&gt; &lt;milliseconds&gt;</code> line per
-			passing file (and <code>&lt;path&gt; -</code> for a failed file) and pass{" "}
-			<code>bunpo record --format lines</code>.
+			passing file (<code>&lt;path&gt; -</code> for failed, <code>&lt;path&gt; skip</code> for
+			skipped) and pass <code>bunpo record --format lines</code>.
 		</p>
 	</section>
 
