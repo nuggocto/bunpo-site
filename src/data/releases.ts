@@ -19,9 +19,30 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.3.0";
+export const LATEST_VERSION = "v0.3.1";
 
 export const releases: Release[] = [
+	{
+		version: "v0.3.1",
+		date: "2026-12-08",
+		summary:
+			"Escape control characters in --queue --status warnings, point the Vitest missing-file hint to --format lines, and clean up build, docs, and test helpers.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v0.3.1",
+		notes: [
+			"Upgrading from v0.3.0: no CLI flag, timings.json, manifest, plan, run report, or queue protocol format changes.",
+			"Escaped control characters in --queue --status problem paths and init-conflict warnings using the same safePath formatting as static mode.",
+			"Updated the bunpo record missing-file JUnit hint for Vitest to point to the Vitest guide's inline reporter with --format lines, keeping addFileAttribute: true as the JUnit fallback.",
+			"Moved test-only EncodeEvent and DecodeEvent helpers out of internal/queue's exported API, dropped unused private package version fields, added a Dockerfile build check to CI, and cleaned up repository documentation.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "7f189c4481b820a71ae6b7810428273736e84baebfc98477fee16fbccf871187",
+			"bunpo-linux-arm64": "760ba9dd90ee1968db8621396fe92d2662934a7e91528891b19e8066a0ac0ca4",
+			"bunpo-darwin-amd64": "66f0125e0ec89ed40a15b0dc139291ba7020b4f8217fdf4ff424ced87f7ff8da",
+			"bunpo-darwin-arm64": "9e15b8f87b83b4275dbabdeb4cfbf8b10b1c0c352315a8ecb323bcf48e165772",
+			"bunpo-windows-amd64.exe": "21cdf67f2c6b97e04c518b0268f9c5fb686a724fbfab94497d711fd194945b51",
+			"bunpo-windows-arm64.exe": "2c43536611cf59dcb0dac8372d39a1a2a0a26ba13763d44d105595cdff5e3ba2",
+		},
+	},
 	{
 		version: "v0.3.0",
 		date: "2026-12-08",

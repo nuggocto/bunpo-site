@@ -1,6 +1,5 @@
 {
 	"name": "bunpo-site",
-	"version": "0.2.0",
 	"private": true,
 	"type": "module",
 	"packageManager": "bun@1.4.5",
