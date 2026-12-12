@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
 		"",
 		"## Documentation",
 		"",
-		`- [Install](${url("/install/")}): GitHub Action (nuggocto/bunpo@v0), static binaries with SHA256SUMS (bunpo and bunpo-server), and Go install`,
+		`- [Install](${url("/install/")}): GitHub Action (nuggocto/bunpo@v1), static binaries with SHA256SUMS (bunpo and bunpo-server), and Go install`,
 		`- [CLI reference](${url("/cli/")}): every bunpo and bunpo-server command, flag, exit code, env var, CI provider detection rule, and .bunpo/ file`,
 		`- [Live queue & replay](${url("/queue/")}): recorded 8-machine build replay (/queue#replay), static vs. --queue guidance, Cloudflare Durable Objects architecture and Free-plan trial numbers, and bunpo-server overview`,
 		`- [Benchmarks & trials](${url("/benchmarks/")}): measured runs on production suites and synthetic benchmarks`,

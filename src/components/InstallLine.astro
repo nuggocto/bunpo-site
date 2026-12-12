@@ -1,6 +1,6 @@
 ---
-const prefix = "curl -fsSL https://";
-const suffix = "bunpo.org/install.sh | sh";
+const prefix = "script=$(curl -fsSL https://";
+const suffix = 'bunpo.org/install.sh) && sh -c "$script"';
 const code = prefix + suffix;
 ---
 

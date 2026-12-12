@@ -19,9 +19,32 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v0.3.1";
+export const LATEST_VERSION = "v1.0.0";
 
 export const releases: Release[] = [
+	{
+		version: "v1.0.0",
+		date: "2026-12-12",
+		summary:
+			"Bunpō 1.0 is the first stable release. It checks every queue report and uses less memory to split and verify large test lists.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v1.0.0",
+		notes: [
+			"Switch GitHub Actions workflows to nuggocto/bunpo@v1. The v0 tag stays on the 0.x series. Existing timing caches, manifests, plans, run reports and the queue protocol remain compatible.",
+			"Use plain decimal digits for --index and --total. Older versions interpreted 010 as 8. Use 10 for machine 10.",
+			"Each --report in queue mode must contain at least one test entry. An empty report now triggers a batch retry when attempts remain.",
+			"Failed commands clear old output after malformed flags when the directory and machine are known. Verification and queue diagnostics quote control characters in test names.",
+			"The dashboard keeps your selected test filter when the initial build request finishes late.",
+			"The CLI, server and Docker image use Go 1.27.5 for standard library security fixes.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "121db1d11d4ad9d3028b3edd98a460139bac0fe8a784057f96014b573840c677",
+			"bunpo-linux-arm64": "d6cfaff8344f7ba0bc5fb11cbcdae8390654a61ed85a742ee508d998504ffa4f",
+			"bunpo-darwin-amd64": "4fb4d6486108ec8c8098583aadd2877588ba839a4aedaa7c079311ad887152d1",
+			"bunpo-darwin-arm64": "96043770c64fdf50bd3d17ffad9d670c7f88ecc7e11cc2970ade43fda02caeeb",
+			"bunpo-windows-amd64.exe": "82a760d5b5868d5cea28feb29b4583584edeaa869a8a4fb50e9a199a54c6c76a",
+			"bunpo-windows-arm64.exe": "39ed5a712aebf081f1b906fc90cf265c820a5083dbecd097916e8c0a904ad521",
+		},
+	},
 	{
 		version: "v0.3.1",
 		date: "2026-12-08",

@@ -155,7 +155,8 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 						<span class="step-cmd">assets</span>
 						<div>
 							A separate SQLite <code>BuildIndex</code> object holds up to 200 recent build
-							summaries (at most two inline RPCs per build). Dashboard files (<code>/</code> and{" "}
+							summaries. The Worker updates the index when a build starts, on the first
+							conflict and when the build finishes. Dashboard files (<code>/</code> and{" "}
 							<code>/dashboard/*</code>) come from Workers Static Assets at 0 Worker requests and 0
 							Durable Object wakes.
 						</div>

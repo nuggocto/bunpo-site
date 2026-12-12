@@ -19,7 +19,7 @@ if (!trial) throw new Error("majlisna-backend trial is missing");
 const files = trial.afterBars.reduce((sum, b) => sum + b.files, 0);
 
 const workflow = `# on each of 4 machines
-- uses: nuggocto/bunpo@v0
+- uses: nuggocto/bunpo@v1
 - run: |
     find tests -name 'test_*.py' |
       bunpo split --index "$INDEX" --total "$TOTAL" > mine.txt
@@ -45,7 +45,7 @@ const alternatives = [
 	{
 		name: "pytest-split",
 		split: "Recorded time of each test, from a file kept in your repo.",
-		pick: "You only use pytest, or one file is too slow to stay whole.",
+		pick: "You only use pytest and prefer a pytest plugin.",
 	},
 	{
 		name: "Knapsack Pro",
@@ -54,7 +54,7 @@ const alternatives = [
 	},
 	{
 		name: "Bunpō",
-		split: "Recorded file times, from your CI cache or your own queue server.",
+		split: "Recorded file or test case times from your CI cache or your own queue server.",
 		pick: "You want one free tool for several runners, with no vendor server.",
 		self: true,
 	},
@@ -200,7 +200,8 @@ const features = [
 				<summary>When is built-in sharding enough?</summary>
 				<p>
 					If your files take about the same time, splitting by count may work just as well.
-					Bunpō keeps files whole, so a single long file can still limit your speedup.
+					Bunpō splits whole files by default. If one file slows down the build, you can
+					split it into test cases with pytest, RSpec or Playwright.
 				</p>
 				<div
 					class="table-wrap"

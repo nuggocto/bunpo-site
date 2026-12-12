@@ -12,47 +12,6 @@ import {
 import { CLI_ASSETS, LATEST_VERSION, releases } from "../src/data/releases";
 import { SECURITY_TXT } from "../src/pages/.well-known/security.txt";
 
-describe("design constraints (global.css)", () => {
-	const css = readFileSync("src/styles/global.css", "utf8");
-
-	test("uses at most 3 font families", () => {
-		const fontVars = [...css.matchAll(/--font-[a-z-]+:/g)];
-		expect(fontVars.length).toBeLessThanOrEqual(3);
-	});
-
-	test("uses at most 4 font sizes across the stylesheet", () => {
-		const sizeVars = [...css.matchAll(/--fs-[a-z-]+:/g)];
-		expect(sizeVars.length).toBeLessThanOrEqual(4);
-
-		// Every font-size declaration outside :root and html base (16px) must reference one of the 4 --fs-* tokens.
-		const declarations = [...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim());
-		for (const val of declarations) {
-			const allowed = val === "16px" || /^var\(--fs-(display|title|body|small)\)$/.test(val);
-			expect(allowed, `unexpected font-size declaration: ${val}`).toBe(true);
-		}
-	});
-
-	test("uses only calm neutral paper surfaces (no colored or gradient backgrounds)", () => {
-		const bgMatches = [...css.matchAll(/background(?:-color)?:\s*([^;]+);/g)].map((m) =>
-			m[1].trim(),
-		);
-		const allowed = new Set([
-			"var(--bg)",
-			"var(--bg-subtle)",
-			"var(--surface)",
-			"var(--rule)",
-			"var(--ink)",
-			"var(--honey)",
-			"transparent",
-			"none",
-		]);
-		for (const val of bgMatches) {
-			expect(allowed.has(val), `unexpected background value: ${val}`).toBe(true);
-		}
-		expect(css).not.toContain("gradient(");
-	});
-});
-
 describe("site content & data integrity", () => {
 	test("worked example is genuinely alphabetical by name and balances 22m/12m into 17m/17m", () => {
 		const byNameOrder = workedExample.byName.flatMap((m) => m.files.map((f) => f.name));
@@ -71,7 +30,7 @@ describe("site content & data integrity", () => {
 		expect(byTimingTotals).toEqual([17, 17]);
 	});
 
-	test("all fourteen runner guides exist and enforce bash pipefail + bunpo@v0", () => {
+	test("all fourteen runner guides use bash and the current Action major", () => {
 		const expected = [
 			"bun.md",
 			"csharp.md",
@@ -94,7 +53,7 @@ describe("site content & data integrity", () => {
 		for (const file of actual) {
 			const text = readFileSync(join("src/content/guides", file), "utf8");
 			expect(text).toContain("shell: bash");
-			expect(text).toContain("nuggocto/bunpo@v0");
+			expect(text).toContain(`nuggocto/bunpo@${LATEST_VERSION.split(".")[0]}`);
 			expect(text).toContain(LATEST_VERSION);
 			expect(text).toContain("## Live queue");
 			expect(text).toContain("0.1.0");

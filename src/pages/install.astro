@@ -6,16 +6,16 @@ import { INSTALL_PS1_SHA256, INSTALL_SH_SHA256 } from "../data/install-scripts";
 import { LATEST_VERSION } from "../data/releases";
 import Base from "../layouts/Base.astro";
 
-const quickUnix = `curl -fsSL https://bunpo.org/install.sh | sh`;
-const quickUnixPinned = `curl -fsSL https://bunpo.org/install.sh | sh -s -- --version ${LATEST_VERSION}`;
+const quickUnix = `script=$(curl -fsSL https://bunpo.org/install.sh) && sh -c "$script"`;
+const quickUnixPinned = `${quickUnix} sh --version ${LATEST_VERSION}`;
 const quickWindows = `irm https://bunpo.org/install.ps1 | iex`;
 const downloadUnix = `curl -fsSL https://bunpo.org/install.sh -o install.sh
 sha256sum install.sh # macOS: shasum -a 256 install.sh`;
 const runUnix = `sh install.sh`;
 
-const actionBasic = `- uses: nuggocto/bunpo@v0`;
+const actionBasic = `- uses: nuggocto/bunpo@v1`;
 
-const actionPinned = `- uses: nuggocto/bunpo@v0
+const actionPinned = `- uses: nuggocto/bunpo@v1
   with:
     version: ${LATEST_VERSION}`;
 
@@ -113,9 +113,7 @@ const platforms = [
 				<p class="small muted">
 					In CI, pin a version with <code>--version {LATEST_VERSION}</code> (or{" "}
 					<code>$env:BUNPO_VERSION="{LATEST_VERSION}"</code> on Windows), or use the GitHub Action
-					below. Plain <code>sh</code> has no <code>pipefail</code>, so if the download fails,{" "}
-					<code>curl | sh</code> runs an empty script and the step still passes; the first{" "}
-					<code>bunpo</code> call fails instead.
+					below. The Linux and macOS commands run the installer only after the download succeeds.
 				</p>
 
 				<h3>Read the script first</h3>
@@ -147,15 +145,15 @@ const platforms = [
 			<div>
 				<h2>One step puts bunpo on PATH</h2>
 				<p>
-					The Action resolves the latest <code>v0</code> release for Linux, macOS, or
+					The Action resolves the latest <code>v1</code> release for Linux, macOS, or
 					Windows (x86-64 and ARM64), checks the binary against <code>SHA256SUMS</code>,
 					and adds <code>bunpo</code> to <code>PATH</code>. Your workflow calls the CLI
 					directly so standard input and every flag stay visible.
 				</p>
-				<CopyBlock label="Track v0 releases" code={actionBasic} />
+				<CopyBlock label="Track v1 releases" code={actionBasic} />
 				<CopyBlock label={`Pin to ${LATEST_VERSION}`} code={actionPinned} />
 				<p class="small muted">
-					If you pin the Action to a commit SHA instead of <code>@v0</code>, pass{" "}
+					If you pin the Action to a commit SHA instead of <code>@v1</code>, pass{" "}
 					<code>with: version: {LATEST_VERSION}</code> explicitly.
 				</p>
 			</div>
