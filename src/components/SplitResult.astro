@@ -18,21 +18,22 @@ const max = Math.max(...groups.map((g) => g.slowest));
 			<div class="result-group">
 				<div class="result-head">
 					<span>{g.title}</span>
-					<strong>done in {formatSeconds(g.slowest)}</strong>
+					<strong>{formatSeconds(g.slowest)}</strong>
 				</div>
-				{g.bars.map((b) => (
+				{g.bars.map((b, index) => (
 					<div
 						class="result-row"
-						title={`${b.label}: ${b.files} ${b.files === 1 ? "file" : "files"}, ${b.seconds} s`}
+						title={`${b.files} ${b.files === 1 ? "file" : "files"}, ${b.seconds} s`}
 					>
-						<span class="result-label">{b.label}</span>
+						<span class="result-label">Machine {String.fromCharCode(65 + index)}</span>
 						<svg class="result-bar" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
 							<rect
 								x="0"
 								y="0"
 								width={((b.seconds / max) * 200).toFixed(1)}
 								height="14"
-								fill={g.id === "after" ? "#1F7A5A" : b.seconds === g.slowest ? "#8C5A2B" : "#CDBFAA"}
+								rx="3"
+								fill={g.id === "after" ? "#608366" : b.seconds === g.slowest ? "#E3A036" : "#D4CCC1"}
 							/>
 						</svg>
 						<span class="result-value">{formatSeconds(b.seconds)}</span>
@@ -41,9 +42,7 @@ const max = Math.max(...groups.map((g) => g.slowest));
 			</div>
 		))
 	}
-	<figcaption class="small muted">
-		Pytest and Postgres suite (113 files, 2,777 tests; 8m 10s on one machine), test command only.
-		Each machine's share ran alone on one host, pinned to 4 CPUs. A second timed run finished in
-		2m 13s, with machines 11s apart.
+	<figcaption class="muted">
+		Majlisna backend · pytest and PostgreSQL. Each share ran separately on the same host with four pinned CPUs. Times exclude CI setup.
 	</figcaption>
 </figure>

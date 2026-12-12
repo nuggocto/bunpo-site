@@ -1,10 +1,19 @@
 ---
-const code = "- uses: nuggocto/bunpo@v0";
+const prefix = "curl -fsSL https://";
+const suffix = "bunpo.org/install.sh | sh";
+const code = prefix + suffix;
 ---
 
 <div class="install-line">
-	<code>{code}</code>
-	<button type="button" class="copy-btn" data-copy={code} aria-label="Copy the GitHub Actions install step">copy</button>
+	<span aria-hidden="true">$</span>
+	<code>{prefix}<wbr />{suffix}</code>
+	<button type="button" data-copy={code} aria-label="Copy the macOS and Linux install command">
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+			<rect x="8" y="8" width="12" height="13" rx="2.5"></rect>
+			<path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2H5"></path>
+		</svg>
+		<span data-copy-feedback></span>
+	</button>
 </div>
 
 <script>

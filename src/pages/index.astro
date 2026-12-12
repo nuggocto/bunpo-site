@@ -1,21 +1,20 @@
 ---
+import "@fontsource/newsreader/latin-500-italic.css";
 import { Code } from "astro:components";
 import { getCollection } from "astro:content";
 import HiveSplitDemo from "../components/HiveSplitDemo.astro";
 import InstallLine from "../components/InstallLine.astro";
 import SplitResult from "../components/SplitResult.astro";
 import Terminal from "../components/Terminal.astro";
-import { formatSeconds, type MachineBar, trials } from "../data/benchmarks";
+import { trials } from "../data/benchmarks";
 import Base from "../layouts/Base.astro";
 import { asset } from "../lib/asset";
+import "../styles/home.css";
 
 const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
 
 const trial = trials.find((t) => t.id === "majlisna-backend");
 if (!trial) throw new Error("majlisna-backend trial is missing");
-const times = (bars: MachineBar[]) => bars.map((b) => b.seconds);
-const slowest = (bars: MachineBar[]) => Math.max(...times(bars));
-const spread = (bars: MachineBar[]) => (slowest(bars) - Math.min(...times(bars))).toFixed(1);
 const files = trial.afterBars.reduce((sum, b) => sum + b.files, 0);
 
 const workflow = `# on each of 4 machines
@@ -50,7 +49,7 @@ const alternatives = [
 	{
 		name: "Knapsack Pro",
 		split: "Recorded times through a hosted queue API.",
-		pick: "You want someone else to run the queue server (paid per committer; free for non-commercial open source).",
+		pick: "You want someone else to run the queue server for you.",
 	},
 	{
 		name: "Bunpō",
@@ -59,207 +58,156 @@ const alternatives = [
 		self: true,
 	},
 ];
+
+const features = [
+	{
+		title: "Split by time",
+		description: "Bunpō uses past runtimes to give each machine a fair share of the work.",
+		href: "#how-it-works",
+	},
+	{
+		title: "Verify every file",
+		description:
+			"If a file gets assigned twice or left out, Bunpō fails the build and tells you why.",
+		href: "#workflow",
+	},
+	{
+		title: "Keep it in your CI",
+		description: "Run a single binary with your CI cache, or host a live queue for uneven runners.",
+		href: "/queue",
+	},
+];
 ---
 
 <Base title="Bunpō (分蜂) — Split CI tests by recorded time, verify every file once">
 	<section class="hero">
-		<div>
-			<span class="eyebrow">分蜂 · the bees dividing their hive</span>
-			<h1>Split your tests so CI machines finish together.</h1>
-			<p class="lead">
-				Bunpō balances test files by recorded time, and fails the build if a file is assigned
-				twice or not at all. Static mode is one binary with no server; an optional self-hosted live
-				queue handles runners that differ in speed, start late, or get killed.
+		<div class="hero-copy">
+			<h1>
+				Split your tests.<br />
+				Finish <em>together.<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
+					<path d="M1 14Q77 -1 178 2T299 11C250 8 205 6 169 7Q94 5 1 17L11 14Z" />
+					<path d="M40 16Q138 3 260 11Q148 7 40 17Z" />
+				</svg></em>
+			</h1>
+			<p>
+				Bunpō is an open-source CLI that balances test files across CI machines by recorded runtime and verifies that every file is assigned exactly once.
 			</p>
 			<InstallLine />
-			<div class="actions">
-				<a href="/guides" class="btn">Set up your runner</a>
-				<a href="/install" class="btn btn-ghost">Other installs</a>
+			<div class="hero-links">
+				<a href="/guides" class="start">
+					Get started
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M3 10h14m-6-6 6 6-6 6"></path>
+					</svg>
+				</a>
+				<a href="/install" class="more-installs">Other ways to install</a>
 			</div>
 		</div>
-		<figure class="hero-art">
-			<picture>
-				<source srcset={asset("/brand/mitsu.webp")} type="image/webp" />
-				<img
-					src={asset("/brand/mitsu.png")}
-					alt="Mitsu, a round honey-brown and cream bee with pale mint wings and a honeycomb satchel, holding out a hexagonal cell in watercolor and ink"
-					width="264"
-					height="264"
-				/>
-			</picture>
-			<figcaption class="hero-caption">Mitsu · cells of equal weight</figcaption>
-		</figure>
+		<img class="hero-art" src={asset("/brand/mitsu-meadow.webp")} width="1254" height="1254"
+			fetchpriority="high" alt="Mitsu the bee offers a golden honeycomb cell among the daisies." />
 	</section>
 
-	<div class="gains">
-		<div class="gain">
-			<p class="gain-title">Half the wait</p>
-			<p class="gain-data">
-				{formatSeconds(slowest(trial.beforeBars))} → {formatSeconds(slowest(trial.afterBars))}
-			</p>
-			<p class="gain-note">until the slowest machine finishes</p>
-		</div>
-		<div class="gain">
-			<p class="gain-title">7s apart, not 3 min</p>
-			<p class="gain-data">{spread(trial.beforeBars)}s → {spread(trial.afterBars)}s</p>
-			<p class="gain-note">between the first and last machine to finish</p>
-		</div>
-		<p class="gain-scope">
-			Best of 7 suites tried: {files} pytest files on {trial.afterBars.length} machines in a local run,
-			vs. splitting by count. <a href="/benchmarks">See&nbsp;all&nbsp;seven</a>
-		</p>
+	<div class="divider" aria-hidden="true">
+		<svg viewBox="0 0 60 36" width="48" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+			<path d="M30 2 39 7v10l-9 5-9-5V7ZM21 17l-9 5v10l9 5 9-5V22m9-5 9 5v10l-9 5-9-5" transform="translate(0 -1)" />
+		</svg>
 	</div>
-
-	<ul class="facts" aria-label="Key facts">
-		<li>{guides.length} runner guides</li>
-		<li>7.2 MiB binary</li>
-		<li>static mode needs no server</li>
-	</ul>
-
-	<section class="band" id="how-it-works">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>How it works</strong>
-				<span>Longest file first</span>
-			</div>
-			<div>
-				<h2>Deal the slowest files first, then check the deal.</h2>
-				<p>
-					Six files across two machines. By name, machine 0 gets the three slowest files. Bunpō
-					gives each file, longest first, to the machine with the smallest load. If one
-					machine restores old timings, <code>bunpo verify</code> catches the mismatch.
-				</p>
-				<HiveSplitDemo />
-			</div>
-		</div>
+	<section class="features" aria-label="Bunpō features">
+		{features.map((feature) => (
+			<a href={feature.href}>
+				<img width="1086" height="362" src={asset("/brand/feature-art.webp")} alt="" />
+				<h2>{feature.title}</h2>
+				<p>{feature.description}</p>
+			</a>
+		))}
 	</section>
 
-	<section class="band" id="benchmarks">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>Result</strong>
-				<span>Measured locally on a production suite</span>
-			</div>
-			<div>
-				<h2>Half the time of a count split, on the same four machines.</h2>
-				<p>
-					A build waits for its slowest machine. Counting files put one slow WebSocket file on
-					a machine with 27 others. Bunpō gave that file its own machine.
-				</p>
-				<SplitResult />
-				<p class="small">
-					Suites with evenly sized files gain less, and some gain nothing.{" "}
-					<a href="/benchmarks">See every suite&nbsp;→</a>
-				</p>
-			</div>
+	<section class="story" id="how-it-works">
+		<div>
+			<h2>How the split works</h2>
+			<p>
+				Six files, two machines. In alphabetical order, the slowest files all land on the same machine.
+				The other one sits idle for ten minutes.
+			</p>
+			<p>
+				Try <strong>By time</strong> to see Bunpō deal out the longest files first.
+				Each file goes to the machine with the least work left.
+			</p>
+			<a class="next" href="/cli#bunpo-split">Explore the CLI →</a>
 		</div>
+		<HiveSplitDemo />
 	</section>
 
-	<section class="band" id="workflow">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>In your pipeline</strong>
-				<span>Four commands</span>
-			</div>
-			<div>
-				<h2>Your runner still runs the tests.</h2>
+	<section class="story" id="benchmarks">
+		<div>
+			<h2>Half the wait on a real test suite</h2>
+			<p>
+				In our best local result, {files} pytest files split across {trial.afterBars.length} machines
+				finished in {trial.afterHeadline}, down from {trial.beforeHeadline}. The machines finished
+				just seven seconds apart.
+			</p>
+			<p>
+				Bunpō gave a slow WebSocket file its own machine. Suites with similar file times can see little or no gain.
+			</p>
+			<a class="next" href="/benchmarks">See all benchmarks →</a>
+		</div>
+		<SplitResult />
+	</section>
+
+	<section class="story" id="workflow">
+		<div>
+			<h2>In your pipeline</h2>
+			<p>
+				Keep your test runner and your CI provider. Bunpō chooses which files to run and learns from
+				the JUnit reports you already produce.
+			</p>
+			<a class="next" href="/guides">Find your workflow →</a>
+		</div>
+		<div class="questions">
+			<details>
+				<summary>How do I add Bunpō to GitHub Actions?</summary>
+				<p>
+					Add the GitHub Action to each machine. Run <code>split</code> before your tests and
+					<code>record</code> afterwards. In a final job, verify the assignments and merge the timings.
+				</p>
 				<div class="code-frame">
-					<div class="code-bar">
-						<span>Outline · the guides have the full workflow</span>
-					</div>
+					<div class="code-bar">Workflow outline</div>
 					<Code code={workflow} lang="yaml" theme="github-light" />
 				</div>
-				<ol class="steps-list">
-					<li>
-						<span class="step-cmd">split</span>
-						<div>
-							prints this machine's files and writes a manifest with a digest of the list and
-							timings it used.
-						</div>
-					</li>
-					<li>
-						<span class="step-cmd">record</span>
-						<div>
-							reads your JUnit report and keeps each file's time. A failed file never records a
-							bad time.
-						</div>
-					</li>
-					<li>
-						<span class="step-cmd">verify</span>
-						<div>
-							fails unless every machine split the same input and each file was assigned exactly
-							once.
-						</div>
-					</li>
-					<li>
-						<span class="step-cmd">merge</span>
-						<div>
-							updates <code>timings.json</code> with each file's last five times. Splits use their
-							median.
-						</div>
-					</li>
-				</ol>
-				<p class="small muted steps-note">
-					<code>verify</code> checks assignments, not execution. Your workflow still checks that
-					each runner passed, and every guide does both.
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="band" id="live-queue">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>Live queue</strong>
-				<span>Second mode · self-hosted</span>
-			</div>
-			<div>
-				<h2>When machines drift apart, pull batches from a queue.</h2>
 				<p>
-					Static splitting fits identical machines that start together and needs no server. When
-					runners have different speeds, start minutes apart, or get killed mid-run,{" "}
-					<code>bunpo --queue</code> pulls the next batch as each machine finishes and reassigns
-					expired leases.
+					<code>record</code> skips failed files. The next split uses the median of each file’s last five recorded times.
+				</p>
+				<a href="/guides#other-ci">Using another CI provider?</a>
+			</details>
+			<details id="demo">
+				<summary>What does Bunpō verify?</summary>
+				<p>
+					<code>bunpo verify</code> checks that all machines used the same file list and timings,
+					and every file was assigned exactly once. Your CI job still needs to check that the tests ran and passed.
 				</p>
 				<p>
-					Run the queue on your own{" "}
-					<a href="/queue#cloudflare">Cloudflare Worker</a> (SQLite Durable Objects) or the
-					standalone <a href="/install#queue-server"><code>bunpo-server</code></a> binary. Both
-					speak the same HTTP protocol and serve the same read-only build dashboard.
-				</p>
-				<p class="small">
-					<a href="/queue#replay">Watch a recorded 8-machine build →</a>
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="band" id="demo">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>In the terminal</strong>
-				<span>Output from v0.1.2</span>
-			</div>
-			<div>
-				<h2>What it prints, and how it fails.</h2>
-				<p>
-					File lists go to standard output and messages to standard error. Exit status is{" "}
-					<code>0</code> on success, <code>1</code> when a check fails, and <code>2</code> on bad
-					input or flags. The 12 files and their times are made up; the output is not.
+					This example shows terminal output from v0.1.2 with sample timings, including an error caused by a stale cache.
 				</p>
 				<Terminal />
-			</div>
-		</div>
-	</section>
-
-	<section class="band" id="compare">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>Alternatives</strong>
-				<span>When to skip it</span>
-			</div>
-			<div>
-				<h2>You may not need Bunpō.</h2>
+			</details>
+			<details id="live-queue">
+				<summary>What if my machines run at different speeds?</summary>
+				<p>
+					With the optional live queue, each machine pulls a new batch when it finishes.
+					If a machine stops responding, the queue reassigns its work once the lease expires.
+				</p>
+				<p>
+					Host it on a <a href="/queue#cloudflare">Cloudflare Worker</a> or run
+					<a href="/install#queue-server"><code>bunpo-server</code></a> on your own hardware.
+				</p>
+				<a href="/queue#replay">Watch a recorded build →</a>
+			</details>
+			<details id="compare">
+				<summary>When is built-in sharding enough?</summary>
+				<p>
+					If your files take about the same time, splitting by count may work just as well.
+					Bunpō keeps files whole, so a single long file can still limit your speedup.
+				</p>
 				<div
 					class="table-wrap"
 					tabindex="0"
@@ -287,45 +235,21 @@ const alternatives = [
 						</tbody>
 					</table>
 				</div>
-				<p class="small muted">
-					Bunpō splits whole files, so one file slower than the average machine load sets the
-					floor. It warns you when that happens.
-				</p>
-			</div>
+			</details>
 		</div>
 	</section>
 
-	<section class="band" id="guides">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>Guides</strong>
-				<span>Tested on real runners</span>
-			</div>
-			<div>
-				<h2>Pick your runner.</h2>
-				<p>Each guide is a complete GitHub Actions workflow you can copy.</p>
-				<ul class="runner-list">
-					{
-						guides.map((g) => (
-							<li>
-								<a href={`/guides/${g.id}`} class="runner-row">
-									<span class="runner-name">{g.data.title}</span>
-									<span class="runner-detail">
-										{g.data.reportFormat} · {g.data.selection}
-									</span>
-									<span class="runner-arrow">guide →</span>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-				<p class="other-ci">
-					<strong>Not on GitHub Actions?</strong> Bunpō detects parallel shards automatically on
-					GitLab CI, Buildkite, and CircleCI, and reads run IDs on Forgejo/Gitea Actions,
-					Woodpecker CI, and Jenkins.{" "}
-					<a href="/guides#other-ci">See all six CI guides →</a>
-				</p>
-			</div>
+	<section class="guides" id="guides">
+		<img src={asset("/brand/mitsu-reading.webp")} width="960" height="640" alt="Mitsu reads a guide with a tiny bee." loading="lazy" />
+		<div>
+			<h2>Pick your test runner</h2>
+			<p>Each guide includes a complete GitHub Actions workflow.</p>
+			<ul>
+				{guides.map((guide) => (
+					<li><a href={`/guides/${guide.id}`}>{guide.data.title}</a></li>
+				))}
+			</ul>
+			<a href="/guides#other-ci" class="next">Browse other CI platforms →</a>
 		</div>
 	</section>
 </Base>

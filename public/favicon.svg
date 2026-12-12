@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+	<title>Mitsu</title>
+	<path fill="#f3a137" stroke="#743c13" stroke-width="2.4" d="M2 37C2 22 15 11 32 11c17 0 30 12 30 28 0 14-13 23-30 23S2 53 2 37Z"/>
+	<path fill="#ffedc5" d="M4 38c0-10 6-17 13-17 3 0 6 1 8 4 12-6 26 3 25 16-1 11-11 16-23 15C13 55 4 48 4 38Z"/>
+	<g stroke="#633310" stroke-linecap="round">
+		<path stroke-width="3.6" d="M21 17Q18 7 9 6m28 10Q36 7 29 4"/>
+		<path stroke-width="3" d="M17 43q4 5 10 2"/>
+	</g>
+	<g fill="#592b0c">
+		<ellipse cx="9" cy="6" rx="5" ry="3.5" transform="rotate(18 9 6)"/>
+		<ellipse cx="29" cy="4" rx="5" ry="3.5" transform="rotate(25 29 4)"/>
+		<ellipse cx="11.5" cy="34" rx="2.9" ry="3.7"/>
+		<ellipse cx="34" cy="37" rx="3.2" ry="3.9"/>
+		<ellipse cx="21" cy="38" rx="2" ry="1.4"/>
+	</g>
+</svg>
