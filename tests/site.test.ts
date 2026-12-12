@@ -218,12 +218,8 @@ describe("built static output (when dist/ exists)", () => {
 			"dist/robots.txt",
 			"dist/sitemap.xml",
 			"dist/brand/og.png",
-			"dist/brand/mitsu.webp",
-			"dist/brand/mitsu.png",
 			"dist/brand/mitsu-404.webp",
 			"dist/brand/mitsu-404.png",
-			"dist/brand/logo-mark.webp",
-			"dist/brand/logo-mark.png",
 			"dist/scripts/mobile-nav.js",
 		]) {
 			expect(existsSync(page), `missing built artifact: ${page}`).toBe(true);

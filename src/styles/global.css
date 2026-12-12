@@ -117,8 +117,8 @@ img {
 	color: var(--honey);
 }
 
-.brand-link picture,
 .brand-mark {
+	display: block;
 	flex-shrink: 0;
 	width: 45px;
 	height: 45px;
