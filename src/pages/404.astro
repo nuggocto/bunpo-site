@@ -1,6 +1,7 @@
 ---
+import Accent from "../components/Accent.astro";
+import PageIntro from "../components/PageIntro.astro";
 import Base from "../layouts/Base.astro";
-import { asset } from "../lib/asset";
 ---
 
 <Base
@@ -8,36 +9,36 @@ import { asset } from "../lib/asset";
 	description="This page is not in the split."
 	noindex
 >
-	<section class="not-found">
-		<figure class="not-found-art">
-			<picture>
-				<source srcset={asset("/brand/mitsu-404.webp")} type="image/webp" />
-				<img
-					src={asset("/brand/mitsu-404.png")}
-					alt="Mitsu standing on a golden watercolor hill looking at an empty red-dashed mystery hexagon cell"
-					width="440"
-					height="293"
-				/>
-			</picture>
-		</figure>
+	<PageIntro
+		art="404"
+		artAlt="Mitsu holds a honeycomb cell up to an empty, red-dashed hexagon with a question mark."
+	>
+		<Fragment slot="title">Page not <Accent>found</Accent></Fragment>
+		This page is not in the split. Mitsu checked every manifest and came up empty, so it moved or
+		never existed.
+		<Fragment slot="links">
+			<a href="/" class="btn">Back home →</a>
+			<a href="/install">Install Bunpō</a>
+			<a href="/guides">Read a runner guide</a>
+		</Fragment>
+	</PageIntro>
 
-		<div class="verify-404" role="status">
-			<p class="verify-404-code">404 · exit status 1</p>
-			<p class="verify-404-line">
-				<span class="verify-404-err">bunpo verify: error:</span> 1 page in the URL but
-				assigned to no machine
-			</p>
-		</div>
-
-		<h1>This page is not in the split.</h1>
-		<p class="lead not-found-copy">
-			Mitsu checked every manifest and came up empty. The page moved or never existed.
-		</p>
-
-		<div class="actions not-found-actions">
-			<a href="/" class="btn">Back home</a>
-			<a href="/install" class="btn btn-ghost">Install Bunpō</a>
-			<a href="/guides" class="btn btn-ghost">Read a runner guide</a>
+	<section class="band not-found">
+		<div class="band-head">
+			<div class="band-label">
+				<strong>404</strong>
+				<span>exit status 1</span>
+			</div>
+			<div>
+				<div class="code-frame" role="status">
+					<div class="code-bar">bunpo verify</div>
+					<pre class="code-wrap"><code><span class="not-found-cmd">echo "$URL" | bunpo verify</span>
+<span class="not-found-err">bunpo verify: error:</span> 1 page in the URL but assigned to no machine</code></pre>
+				</div>
+				<p class="muted">
+					Check the address for a typo, or pick a page from the menu above.
+				</p>
+			</div>
 		</div>
 	</section>
 </Base>

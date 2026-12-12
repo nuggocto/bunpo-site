@@ -2,11 +2,23 @@
 import { asset } from "../lib/asset";
 import Divider from "./Divider.astro";
 
+const artSizes = {
+	install: [768, 500],
+	reading: [768, 512],
+	queue: [1104, 552],
+	cli: [768, 500],
+	benchmarks: [768, 500],
+	changelog: [768, 500],
+	"404": [960, 640],
+} as const;
+
 interface Props {
-	art: "install" | "reading" | "queue" | "cli" | "benchmarks" | "changelog";
+	art: keyof typeof artSizes;
+	artAlt?: string;
 }
 
-const { art } = Astro.props;
+const { art, artAlt = "" } = Astro.props;
+const [width, height] = artSizes[art];
 ---
 
 <header class="page-intro">
@@ -16,11 +28,11 @@ const { art } = Astro.props;
 		{Astro.slots.has("links") && <div class="actions"><slot name="links" /></div>}
 	</div>
 	<img
-		class:list={["intro-art", { "intro-wide": art === "queue" }]}
+		class:list={["intro-art", { "intro-wide": art === "queue", "intro-404": art === "404" }]}
 		src={asset(`/brand/mitsu-${art}.webp`)}
-		alt=""
-		width={art === "queue" ? 1104 : 768}
-		height={art === "queue" ? 552 : art === "reading" ? 512 : 500}
+		alt={artAlt}
+		width={width}
+		height={height}
 	/>
 </header>
 <Divider />

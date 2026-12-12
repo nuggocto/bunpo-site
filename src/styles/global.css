@@ -1106,62 +1106,37 @@ td {
 
 /* 404 page */
 
-.not-found {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	text-align: center;
-	padding: 2rem 0 3rem;
+/* The 404 painting has a paper background, so fade its edges into the page
+   like the other intro vignettes. It is not mirrored: the "?" must read. */
+.intro-404 {
+	width: min(100%, 30rem);
+	transform: none;
+	mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
 }
 
-.not-found-art {
-	margin: 0 0 1.5rem;
-	border-radius: 1.25rem;
-	overflow: hidden;
-	max-width: 440px;
-	width: 100%;
+.not-found .band-label strong {
+	font-family: var(--font-serif);
+	font-size: var(--fs-title);
+	font-weight: 500;
+	line-height: 1.2;
 }
 
-.not-found-art img {
-	width: 100%;
-	height: auto;
-	margin: 0 auto;
+.not-found .code-frame {
+	margin-top: 0;
 }
 
-.verify-404 {
-	width: 100%;
-	max-width: 34rem;
-	text-align: left;
-	padding: 0.9rem 1.1rem;
-	margin: 0 0 1.75rem;
-	border: 1px solid var(--rule);
-	border-radius: 0.8rem;
-	background-color: var(--surface);
-	font-family: var(--font-mono);
-	font-size: var(--fs-small);
+.not-found-cmd::before {
+	content: "$ ";
+	color: var(--honey);
 }
 
-.verify-404-code {
-	margin: 0 0 0.3rem;
-	color: var(--muted);
-}
-
-.verify-404-line {
-	margin: 0;
-	color: var(--ink);
-}
-
-.verify-404-err {
-	color: var(--rose);
+.not-found-cmd {
 	font-weight: 600;
 }
 
-.not-found-copy {
-	margin: 0 auto;
-}
-
-.not-found-actions {
-	justify-content: center;
+.not-found-err {
+	color: var(--rose);
+	font-weight: 600;
 }
 
 .install-tabs-box {
