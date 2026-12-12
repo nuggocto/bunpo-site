@@ -1,0 +1,47 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import Article from "../components/Article.astro";
+import Divider from "../components/Divider.astro";
+import Base from "./Base.astro";
+
+interface Props {
+	entry: CollectionEntry<"guides"> | CollectionEntry<"ci">;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const ci = entry.collection === "ci";
+const guides = (await getCollection(entry.collection)).sort((a, b) => a.data.order - b.data.order);
+const title = `Bunpō ${ci ? "on" : "with"} ${entry.data.title}`;
+---
+
+<Base title={`${title} — Bunpō`} description={entry.data.summary}>
+	<header class="guide-intro">
+		<a href={ci ? "/guides#other-ci" : "/guides"}>← {ci ? "CI platforms" : "Test runners"}</a>
+		<h1>Bunpō {ci ? "on" : "with"} <em>{entry.data.title}</em></h1>
+		<p class="muted">
+			{entry.collection === "ci" ? (
+				<><strong>Shards</strong> {entry.data.detection} · <strong>Run ID</strong> {entry.data.runID}</>
+			) : (
+				<><strong>Report</strong> {entry.data.reportFormat} · <strong>Selection</strong> {entry.data.selection}</>
+			)}
+		</p>
+		<details class="guide-picker">
+			<summary>{ci ? "Switch CI platform" : "Switch test runner"}</summary>
+			<nav aria-label={ci ? "Other CI platform guides" : "Other runner guides"}>
+				{guides.map((guide) => (
+					<a
+						href={`/${entry.collection}/${guide.id}`}
+						aria-current={guide.id === entry.id ? "page" : undefined}
+					>
+						{guide.data.title}
+					</a>
+				))}
+			</nav>
+		</details>
+	</header>
+	<Divider />
+	<Article headings={headings.filter((heading) => heading.depth === 2)}>
+		<Content />
+	</Article>
+</Base>

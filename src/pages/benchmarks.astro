@@ -1,4 +1,6 @@
 ---
+import Accent from "../components/Accent.astro";
+import PageIntro from "../components/PageIntro.astro";
 import TrialChart from "../components/TrialChart.astro";
 import Base from "../layouts/Base.astro";
 ---
@@ -7,28 +9,24 @@ import Base from "../layouts/Base.astro";
 	title="Benchmarks and trials — Bunpō"
 	description="Predicted loads, repeated measured runs, and real production CI trials for Bunpō."
 >
-	<span class="eyebrow">benchmarks &amp; trials</span>
-	<h1>Measured numbers, including the cases that will not balance.</h1>
-	<p class="lead">
-		Predicted load balance and actual CI wall time are two different numbers. Setup costs,
-		indivisible slow files, runner hardware differences, and queue delays all show up in real
-		runs. Both are reported separately below.
-	</p>
+	<PageIntro art="benchmarks">
+		<Fragment slot="title">Bunpō <Accent>benchmarks</Accent></Fragment>
+		See where splitting by time helps and where it makes little difference.
+		We report predicted loads separately from measured runtimes so you can see the effects of setup, hardware, and CI queues.
+		<Fragment slot="links">
+			<a href="#live-ci">Live CI trial</a>
+			<a href="#local">Local trials</a>
+			<a href="#synthetic">Synthetic suite</a>
+			<a href="#limits">Overhead</a>
+		</Fragment>
+	</PageIntro>
 
-	<section class="band" style="margin-top: 2rem;">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>Before &amp; after</strong>
-				<span>Switch suites</span>
-			</div>
-			<div>
-				<h2>Interactive before-and-after comparison</h2>
-				<TrialChart />
-			</div>
-		</div>
+	<section class="band" id="comparison">
+		<h2>Compare test suites</h2>
+		<TrialChart />
 	</section>
 
-	<section class="band">
+	<section class="band" id="live-ci">
 		<div class="band-head">
 			<div class="band-label">
 				<strong>Live CI trial</strong>
@@ -90,7 +88,7 @@ import Base from "../layouts/Base.astro";
 		</div>
 	</section>
 
-	<section class="band">
+	<section class="band" id="local">
 		<div class="band-head">
 			<div class="band-label">
 				<strong>Local trials</strong>
@@ -200,7 +198,7 @@ import Base from "../layouts/Base.astro";
 		</div>
 	</section>
 
-	<section class="band">
+	<section class="band" id="synthetic">
 		<div class="band-head">
 			<div class="band-label">
 				<strong>Synthetic suite</strong>
@@ -263,7 +261,7 @@ import Base from "../layouts/Base.astro";
 		</div>
 	</section>
 
-	<section class="band">
+	<section class="band" id="limits">
 		<div class="band-head">
 			<div class="band-label">
 				<strong>Overhead &amp; limits</strong>

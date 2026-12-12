@@ -9,7 +9,7 @@ const { initialId = trials[0].id } = Astro.props;
 ---
 
 <div class="chart-panel" data-tabs>
-	<div class="tabs tabs-2" role="tablist" aria-label="Measured test suites">
+	<div class="tabs suite-tabs" role="tablist" aria-label="Measured test suites">
 		{
 			trials.map((t) => (
 				<button
@@ -87,16 +87,13 @@ const { initialId = trials[0].id } = Astro.props;
 											</span>
 										</div>
 										<svg class="bar-svg" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
-											<rect x="0" y="1" width="200" height="10" fill="#FAF8F5" stroke="#DCD5C9" stroke-width="1" />
+											<rect x="0" y="1" width="200" height="10" fill="#F6F3EF" rx="2" />
 											<rect
-												x="0.5"
-												y="1.5"
-												width={(pct * 2 - 1).toFixed(1)}
-												height="9"
-												fill="#8C5A2B"
-												fill-opacity={isSlowest ? "0.6" : "0.28"}
-												stroke="#8C5A2B"
-												stroke-width="1"
+												x="0"
+												y="1"
+												width={(pct * 2).toFixed(1)}
+												height="10" rx="2"
+												fill={isSlowest ? "#E3A036" : "#D4CCC1"}
 											/>
 										</svg>
 										{bar.note && <div class="small muted mono">{bar.note}</div>}
@@ -128,8 +125,8 @@ const { initialId = trials[0].id } = Astro.props;
 											</span>
 										</div>
 										<svg class="bar-svg" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
-											<rect x="0" y="1" width="200" height="10" fill="#FAF8F5" stroke="#DCD5C9" stroke-width="1" />
-											<rect x="0.5" y="1.5" width={(pct * 2 - 1).toFixed(1)} height="9" fill="#3B9B76" stroke="#1F7A5A" stroke-width="1" />
+											<rect x="0" y="1" width="200" height="10" fill="#F6F3EF" rx="2" />
+											<rect x="0" y="1" width={(pct * 2).toFixed(1)} height="10" rx="2" fill="#608366" />
 											{savedVsCount >= 1 && (
 												<line
 													x1={beforeX.toFixed(1)}

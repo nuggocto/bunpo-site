@@ -342,6 +342,9 @@ describe("built static output (when dist/ exists)", () => {
 
 		for (const file of htmlFiles) {
 			const html = readFileSync(file, "utf8");
+			for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {
+				expect(html, `missing section #${id} in ${file}`).toContain(`id="${id}"`);
+			}
 			for (const m of html.matchAll(/(?:href|src|srcset)="(\/[^"#?]*)(?:[?#][^"]*)?"/g)) {
 				const target = m[1];
 				const asFile = join("dist", target);

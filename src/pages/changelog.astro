@@ -1,21 +1,22 @@
 ---
+import Accent from "../components/Accent.astro";
+import PageIntro from "../components/PageIntro.astro";
 import { releases } from "../data/releases";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Changelog — Bunpō" description="Release history for Bunpō.">
-	<span class="eyebrow">changelog</span>
-	<h1>Releases</h1>
-	<p class="lead">
-		Every release of Bunpō. Prebuilt static binaries and <code>SHA256SUMS</code> start at{" "}
-		<code>v0.0.3</code> on{" "}
-		<a href="https://github.com/nuggocto/bunpo/releases" target="_blank" rel="noreferrer">
-			GitHub Releases
-		</a>
-		.
-	</p>
+	<PageIntro art="changelog">
+		<Fragment slot="title">Release <Accent>notes</Accent></Fragment>
+		What changed in each version of Bunpō. You can download prebuilt binaries and
+		<code>SHA256SUMS</code> for v0.0.3 and later from{" "}
+		<a href="https://github.com/nuggocto/bunpo/releases" target="_blank" rel="noreferrer">GitHub Releases</a>.
+		<Fragment slot="links">
+			<a href="/install" class="btn">Install {releases[0].version} →</a>
+		</Fragment>
+	</PageIntro>
 
-	<div style="margin-top: 2rem;">
+	<div class="release-list">
 		{
 			releases.map((r) => (
 				<article class="release-entry" id={r.version}>
@@ -23,7 +24,7 @@ import Base from "../layouts/Base.astro";
 						<a href={r.url} target="_blank" rel="noreferrer">
 							{r.version}
 						</a>
-						<span class="release-date">{r.date}</span>
+						<time class="release-date" datetime={r.date}>{r.date}</time>
 					</div>
 					<div>
 						<p>{r.summary}</p>

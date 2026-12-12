@@ -1,5 +1,7 @@
 ---
 import { getCollection } from "astro:content";
+import Accent from "../../components/Accent.astro";
+import PageIntro from "../../components/PageIntro.astro";
 import Base from "../../layouts/Base.astro";
 
 const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
@@ -10,15 +12,17 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 	title="Runner and CI guides — Bunpō"
 	description="Complete tested workflows for 14 test runners and 6 CI platforms beyond GitHub Actions."
 >
-	<span class="eyebrow">guides</span>
-	<h1>Setup guides by test runner</h1>
-	<p class="lead">
-		Every runner guide is a complete, copy-paste GitHub Actions workflow checked against the real
-		runner. Each one handles empty shards, keeps pull requests from overwriting timings, and
-		prevents pattern-matching runners from executing files twice.
-	</p>
+	<PageIntro art="reading">
+		<Fragment slot="title">Setup <Accent>guides</Accent></Fragment>
+		Pick your test runner for a complete GitHub Actions workflow. Each tested workflow handles empty shards, keeps pull requests from overwriting timings, and prevents duplicate runs when matching file patterns.
+		<Fragment slot="links">
+			<a href="#other-ci">Other CI platforms ↓</a>
+			<a href="#formats">Compare report formats ↓</a>
+		</Fragment>
+	</PageIntro>
 
-	<section class="band" style="margin-top: 2rem;">
+	<section class="band" id="runners">
+		<h2>Test runners</h2>
 		<ul class="runner-list">
 			{
 				guides.map((g) => (
@@ -28,19 +32,45 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 							<span class="runner-detail">
 								{g.data.reportFormat} · {g.data.selection}
 							</span>
-							<span class="runner-arrow">read →</span>
+							<span class="runner-arrow" aria-hidden="true">→</span>
 						</a>
 					</li>
 				))
 			}
 		</ul>
+	</section>
 
+	<section class="band" id="other-ci">
+		<h2>Other CI platforms</h2>
+		<p>
+			Bunpō has no GitHub Actions dependency. It detects parallel shard indexes and totals
+			automatically on GitLab CI, Buildkite, and CircleCI, and reads run IDs automatically on
+			all of the platforms below. Each guide covers both static splitting and live-queue mode.
+		</p>
+		<ul class="runner-list">
+			{
+				ciGuides.map((c) => (
+					<li>
+						<a href={`/ci/${c.id}`} class="runner-row">
+							<span class="runner-name">{c.data.title}</span>
+							<span class="runner-detail">
+								{c.data.detection} · run ID: {c.data.runID}
+							</span>
+							<span class="runner-arrow" aria-hidden="true">→</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section class="band" id="formats">
+		<h2>Report formats and file selection</h2>
 		<div
 			class="table-wrap"
 			tabindex="0"
 			role="region"
 			aria-label="Test runner guide summary"
-			style="margin-top: 2.25rem;"
 		>
 			<table>
 				<thead>
@@ -145,37 +175,5 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 			passing file (<code>&lt;path&gt; -</code> for failed, <code>&lt;path&gt; skip</code> for
 			skipped) and pass <code>bunpo record --format lines</code>.
 		</p>
-	</section>
-
-	<section class="band" id="other-ci" style="margin-top: 2.5rem;">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>CI platforms</strong>
-				<span>Beyond GitHub Actions</span>
-			</div>
-			<div>
-				<h2>Running Bunpō on other CI systems</h2>
-				<p>
-					Bunpō has no GitHub Actions dependency. It detects parallel shard indexes and totals
-					automatically on GitLab CI, Buildkite, and CircleCI, and reads run IDs automatically on
-					all of the platforms below. Each guide covers both static splitting and live-queue mode.
-				</p>
-				<ul class="runner-list" style="margin-top: 1.25rem;">
-					{
-						ciGuides.map((c) => (
-							<li>
-								<a href={`/ci/${c.id}`} class="runner-row">
-									<span class="runner-name">{c.data.title}</span>
-									<span class="runner-detail">
-										{c.data.detection} · run ID: {c.data.runID}
-									</span>
-									<span class="runner-arrow">read →</span>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</div>
-		</div>
 	</section>
 </Base>

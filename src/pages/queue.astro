@@ -1,5 +1,7 @@
 ---
+import Accent from "../components/Accent.astro";
 import CopyBlock from "../components/CopyBlock.astro";
+import PageIntro from "../components/PageIntro.astro";
 import QueueReplay from "../components/QueueReplay.astro";
 import Base from "../layouts/Base.astro";
 
@@ -23,32 +25,28 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 	title="Live queue — Bunpō"
 	description="Watch a recorded 8-machine live-queue build recover from a killed runner, and see how Bunpō runs on Cloudflare Durable Objects or bunpo-server."
 >
-	<span class="eyebrow">live queue · self-hosted</span>
-	<h1>Self-hosted live queue</h1>
-	<p class="lead">
-		<code>bunpo --queue</code> pulls batches of test files as each machine finishes, and reassigns
-		leases when a runner is killed or loses a report. <a href="#replay">Watch the replay</a>, see{" "}
-		<a href="#cloudflare">how it runs on Cloudflare</a>, or{" "}
-		<a href="/install#queue-server">install bunpo-server</a>.
-	</p>
+	<PageIntro art="queue">
+		<Fragment slot="title">Self-hosted <Accent>live queue</Accent></Fragment>
+		With <code>bunpo --queue</code>, each CI machine pulls a fresh batch of tests as soon as it finishes.
+		If a runner drops out, Bunpō gives its unfinished files to the others when the lease expires.
+		<Fragment slot="links">
+			<a href="#replay" class="btn" data-watch-replay>
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+					<path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z" />
+				</svg>
+				Watch the replay
+			</a>
+			<a href="#servers">Set up a queue →</a>
+		</Fragment>
+	</PageIntro>
 
-	<section class="band" id="replay" style="margin-top: 2rem;">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>Replay</strong>
-				<span>Recorded build · 8 machines, 120 files</span>
-			</div>
-			<div>
-				<h2>Eight machines pull work, one gets killed, the build still passes.</h2>
-				<p>
-					This is a recording of a real local build from <code>bunpo-server</code> and{" "}
-					<code>bunpo --queue</code> with sleeps in place of tests. Fast machines pull more batches,
-					M6 starts late, M7 is killed mid-batch, and its expired files move to the survivors one by
-					one.
-				</p>
-				<QueueReplay />
-			</div>
-		</div>
+	<section class="band" id="replay">
+		<h2>One runner drops out. All 120 files finish.</h2>
+		<p class="replay-intro">
+			Watch eight machines share a local build with simulated tests. M6 starts late.
+			M7 stops mid-batch. The other machines pick up its files one by one.
+		</p>
+		<QueueReplay />
 	</section>
 
 	<section class="band" id="when-to-use">
@@ -58,7 +56,7 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 				<span>Pick the simpler tool</span>
 			</div>
 			<div>
-				<h2>Use static splitting unless your machines drift apart.</h2>
+				<h2>When to use a live queue</h2>
 				<p>
 					Dynamic batching starts your test runner once per batch instead of once per machine. When
 					identical machines start together, static splitting (<code>bunpo split</code> and{" "}
@@ -117,7 +115,7 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 				<span>Durable Objects + SQLite</span>
 			</div>
 			<div>
-				<h2>One SQLite Durable Object per build.</h2>
+				<h2>One SQLite Durable Object per build</h2>
 				<p>
 					The Cloudflare Worker in <code>worker/</code> gives each build its own SQLite-backed
 					Durable Object (<code>BuildDO</code>). Tables are created only when <code>init</code>{" "}
@@ -243,11 +241,11 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 				<span>Same protocol &amp; UI</span>
 			</div>
 			<div>
-				<h2>Cloudflare Worker or standalone Go binary.</h2>
+				<h2>Choose a Cloudflare Worker or a Go server</h2>
 				<p>
 					Both backends speak the exact same HTTP JSON v1 protocol and serve the same static
 					read-only web dashboard (recent builds, per-machine lease timeline, slowest files,
-					and attempt history). Nothing is coupled to a vendor.
+					and attempt history). See <a href="#cloudflare">how the Worker stores builds</a> or <a href="/install#queue-server">install bunpo-server</a>.
 				</p>
 				<CopyBlock label="Cloudflare Worker (zero-ops, SQLite Durable Objects)" code={workerCommands} />
 				<CopyBlock label="Standalone Go server (put TLS in front)" code={serverCommands} />
@@ -274,7 +272,7 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 				<span>Runner &amp; status job</span>
 			</div>
 			<div>
-				<h2>One worker command per machine, one status job at the end.</h2>
+				<h2>Run a worker on each machine, then check the build</h2>
 				<p>
 					Each machine pipes its test list into <code>bunpo --queue</code> with{" "}
 					<code>BUNPO_QUEUE_TOKEN</code>. Bunpō strips queue tokens from the child test command,

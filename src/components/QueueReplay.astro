@@ -60,25 +60,25 @@ const symbolFor = (kind: string) => {
 	<div class="replay-stats">
 		<div class="replay-stat">
 			<span class="gain-label">Time</span>
-			<span class="replay-stat-val mono" data-replay-time>
+			<span class="replay-stat-val" data-replay-time>
 				{formatReplayTime(finalFrame.timeMS)} / {formatReplayTime(durationMS)}
 			</span>
 		</div>
 		<div class="replay-stat">
 			<span class="gain-label">Files done</span>
-			<span class="replay-stat-val mono" data-replay-done>
+			<span class="replay-stat-val" data-replay-done>
 				{finalFrame.counts.done} / {finalFrame.counts.total} ({finalFrame.counts.recoveredDone} retried)
 			</span>
 		</div>
 		<div class="replay-stat">
 			<span class="gain-label">Queue</span>
-			<span class="replay-stat-val mono" data-replay-queue>
+			<span class="replay-stat-val" data-replay-queue>
 				{finalFrame.counts.leased} leased · {finalFrame.counts.waiting} waiting
 			</span>
 		</div>
 		<div class="replay-stat replay-stat-verdict">
 			<span class="gain-label">Verdict</span>
-			<span class="replay-stat-val mono" data-replay-verdict data-verdict={finalFrame.verdict}>
+			<span class="replay-stat-val" data-replay-verdict data-verdict={finalFrame.verdict}>
 				✓ {finalFrame.verdict}
 			</span>
 		</div>
@@ -89,8 +89,11 @@ const symbolFor = (kind: string) => {
 			<button type="button" class="btn replay-btn" data-replay-play aria-pressed="false">
 				Replay
 			</button>
-			<button type="button" class="btn btn-ghost replay-btn" data-replay-restart>
-				Restart
+			<button type="button" class="btn btn-ghost replay-btn" data-replay-restart aria-label="Restart">
+				<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M3 3v5h5M3 8a7 7 0 1 1 1 6" />
+				</svg>
+				<span>Restart</span>
 			</button>
 			<div class="replay-speeds" role="group" aria-label="Playback speed">
 				<button type="button" class="replay-speed-btn" data-replay-speed="1" aria-pressed="false">
@@ -118,29 +121,6 @@ const symbolFor = (kind: string) => {
 				aria-valuetext={`${formatReplayTime(durationMS)}, Passed, ${finalFrame.counts.done} of ${finalFrame.counts.total} files done`}
 			/>
 		</label>
-	</div>
-
-	<div class="replay-milestones" role="group" aria-label="Jump to key moments" hidden>
-		{
-			finalFrame.milestones.map((m, idx) => (
-				<button
-					type="button"
-					class="replay-milestone-btn"
-					data-replay-milestone={String(idx)}
-					data-replay-at={String(m.atMS)}
-					aria-current={idx === finalFrame.activeMilestoneIndex ? "step" : "false"}
-				>
-					<span>{m.label}</span>
-					<span class="replay-ms-time">{formatReplayTime(m.atMS)}</span>
-				</button>
-			))
-		}
-	</div>
-
-	<div class="replay-caption">
-		<span class="replay-source-tag mono" data-replay-source>{finalFrame.activeMilestone.source === "harness" ? "harness record" : "server API"}</span>
-		<span data-replay-caption>{finalFrame.activeMilestone.caption}</span>
-		<span class="sr-only" aria-live="polite" aria-atomic="true" data-replay-live></span>
 	</div>
 
 	<svg class="replay-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -192,7 +172,7 @@ const symbolFor = (kind: string) => {
 						preserveAspectRatio="none"
 						aria-hidden="true"
 					>
-						<rect x="0" y="1" width={VIEW_W} height="16" fill="#FAF8F5" stroke="#DCD5C9" stroke-width="1" />
+						<rect x="0" y="1" width={VIEW_W} height="16" fill="#F4F0EB" rx="5" />
 						<g data-lane-bars>
 							{lane.bars.map((bar) => {
 								const x = (bar.startMS / durationMS) * VIEW_W;
@@ -218,7 +198,7 @@ const symbolFor = (kind: string) => {
 											width={w.toFixed(1)}
 											height={String(BAR_H)}
 											fill={`url(#${patternPrefix}-retry)`}
-											stroke="#1F7A5A"
+											stroke="#4F7456"
 											stroke-width="1.2"
 										/>
 									);
@@ -229,8 +209,8 @@ const symbolFor = (kind: string) => {
 										y={String(BAR_Y)}
 										width={w.toFixed(1)}
 										height={String(BAR_H)}
-										fill="#3B9B76"
-										stroke="#1F7A5A"
+										fill="#719578"
+										stroke="#4F7456"
 										stroke-width="1"
 									/>
 								);
@@ -254,7 +234,7 @@ const symbolFor = (kind: string) => {
 							y1="0"
 							x2={String(VIEW_W)}
 							y2="18"
-							stroke="#8C5A2B"
+							stroke="#985512"
 							stroke-width="2"
 						/>
 					</svg>
@@ -263,7 +243,7 @@ const symbolFor = (kind: string) => {
 		}
 	</div>
 
-	<div class="replay-axis mono small muted" aria-hidden="true">
+	<div class="replay-axis small muted" aria-hidden="true">
 		{
 			ticks.map((tk, idx) => {
 				const isFirst = idx === 0;
@@ -285,16 +265,39 @@ const symbolFor = (kind: string) => {
 		}
 	</div>
 
-	<div class="replay-legend small muted mono" aria-label="Timeline legend">
+	<div class="replay-milestones" role="group" aria-label="Jump to key moments" hidden>
+		{
+			finalFrame.milestones.map((m, idx) => (
+				<button
+					type="button"
+					class="replay-milestone-btn"
+					data-replay-milestone={String(idx)}
+					data-replay-at={String(m.atMS)}
+					aria-current={idx === finalFrame.activeMilestoneIndex ? "step" : "false"}
+				>
+					<span>{m.label}</span>
+					<span class="replay-ms-time">{formatReplayTime(m.atMS)}</span>
+				</button>
+			))
+		}
+	</div>
+
+	<div class="replay-caption">
+		<span class="replay-source-tag" data-replay-source>{finalFrame.activeMilestone.source === "harness" ? "harness record" : "server API"}</span>
+		<span data-replay-caption>{finalFrame.activeMilestone.caption}</span>
+		<span class="sr-only" aria-live="polite" aria-atomic="true" data-replay-live></span>
+	</div>
+
+	<div class="replay-legend small muted" aria-label="Timeline legend">
 		<span class="replay-legend-item">
 			<svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true">
-				<rect x="0.5" y="1" width="13" height="10" fill="#3B9B76" stroke="#1F7A5A" stroke-width="1" />
+				<rect x="0.5" y="1" width="13" height="10" fill="#719578" stroke="#4F7456" stroke-width="1" />
 			</svg>
 			✓ passed batch
 		</span>
 		<span class="replay-legend-item">
 			<svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true">
-				<rect x="0.5" y="1" width="13" height="10" fill={`url(#${patternPrefix}-retry)`} stroke="#1F7A5A" stroke-width="1.2" />
+				<rect x="0.5" y="1" width="13" height="10" fill={`url(#${patternPrefix}-retry)`} stroke="#4F7456" stroke-width="1.2" />
 			</svg>
 			↻ solo retry (gen 2)
 		</span>

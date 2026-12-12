@@ -47,8 +47,8 @@ function renderBarSVG(bar: MachineBar, durationMS: number, patternPrefix: string
 			y: String(BAR_Y),
 			width: w.toFixed(1),
 			height: String(BAR_H),
-			fill: "#3B9B76",
-			stroke: "#1F7A5A",
+			fill: "#719578",
+			stroke: "#4F7456",
 			"stroke-width": "1",
 		});
 	}
@@ -59,7 +59,7 @@ function renderBarSVG(bar: MachineBar, durationMS: number, patternPrefix: string
 			width: w.toFixed(1),
 			height: String(BAR_H),
 			fill: `url(#${patternPrefix}-retry)`,
-			stroke: "#1F7A5A",
+			stroke: "#4F7456",
 			"stroke-width": "1.2",
 		});
 	}
@@ -302,17 +302,17 @@ function initReplay(root: HTMLElement): void {
 		}
 	});
 
-	restartBtn?.addEventListener("click", () => {
+	const restart = (play: boolean) => {
 		userInteracted = true;
 		currentMS = 0;
 		lastAnnouncedMilestone = -1;
 		renderFrame(stateAt(recording, 0, prepared), true);
-		if (reducedMotion) {
-			pauseLoop();
-		} else {
-			startLoop();
-		}
-	});
+		if (play) startLoop();
+		else pauseLoop();
+	};
+
+	document.querySelector("[data-watch-replay]")?.addEventListener("click", () => restart(true));
+	restartBtn?.addEventListener("click", () => restart(!reducedMotion));
 
 	for (const btn of speedBtns) {
 		btn.addEventListener("click", () => {
@@ -323,8 +323,8 @@ function initReplay(root: HTMLElement): void {
 
 	const seekTo = (nextMS: number) => {
 		userInteracted = true;
-		pauseLoop();
 		currentMS = Math.max(0, Math.min(durationMS, Math.round(nextMS)));
+		pauseLoop();
 		renderFrame(stateAt(recording, currentMS, prepared), true);
 	};
 
@@ -368,11 +368,8 @@ function initReplay(root: HTMLElement): void {
 		btn.addEventListener("click", () => {
 			const targetMS = Number(btn.dataset.replayAt);
 			if (!Number.isFinite(targetMS)) return;
-			userInteracted = true;
-			pauseLoop();
-			currentMS = Math.max(0, Math.min(durationMS, targetMS));
 			lastAnnouncedMilestone = -1;
-			renderFrame(stateAt(recording, currentMS, prepared), true);
+			seekTo(targetMS);
 		});
 	}
 

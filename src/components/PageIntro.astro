@@ -1,0 +1,26 @@
+---
+import { asset } from "../lib/asset";
+import Divider from "./Divider.astro";
+
+interface Props {
+	art: "install" | "reading" | "queue" | "cli" | "benchmarks" | "changelog";
+}
+
+const { art } = Astro.props;
+---
+
+<header class="page-intro">
+	<div>
+		<h1><slot name="title" /></h1>
+		<p class="lead"><slot /></p>
+		{Astro.slots.has("links") && <div class="actions"><slot name="links" /></div>}
+	</div>
+	<img
+		class:list={["intro-art", { "intro-wide": art === "queue" }]}
+		src={asset(`/brand/mitsu-${art}.webp`)}
+		alt=""
+		width={art === "queue" ? 1104 : 768}
+		height={art === "queue" ? 552 : art === "reading" ? 512 : 500}
+	/>
+</header>
+<Divider />

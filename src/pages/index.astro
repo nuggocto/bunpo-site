@@ -1,7 +1,8 @@
 ---
-import "@fontsource/newsreader/latin-500-italic.css";
 import { Code } from "astro:components";
 import { getCollection } from "astro:content";
+import Accent from "../components/Accent.astro";
+import Divider from "../components/Divider.astro";
 import HiveSplitDemo from "../components/HiveSplitDemo.astro";
 import InstallLine from "../components/InstallLine.astro";
 import SplitResult from "../components/SplitResult.astro";
@@ -84,10 +85,7 @@ const features = [
 		<div class="hero-copy">
 			<h1>
 				Split your tests.<br />
-				Finish <em>together.<svg viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true">
-					<path d="M1 14Q77 -1 178 2T299 11C250 8 205 6 169 7Q94 5 1 17L11 14Z" />
-					<path d="M40 16Q138 3 260 11Q148 7 40 17Z" />
-				</svg></em>
+				Finish <Accent>together.</Accent>
 			</h1>
 			<p>
 				Bunpō is an open-source CLI that balances test files across CI machines by recorded runtime and verifies that every file is assigned exactly once.
@@ -107,11 +105,7 @@ const features = [
 			fetchpriority="high" alt="Mitsu the bee offers a golden honeycomb cell among the daisies." />
 	</section>
 
-	<div class="divider" aria-hidden="true">
-		<svg viewBox="0 0 60 36" width="48" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-			<path d="M30 2 39 7v10l-9 5-9-5V7ZM21 17l-9 5v10l9 5 9-5V22m9-5 9 5v10l-9 5-9-5" transform="translate(0 -1)" />
-		</svg>
-	</div>
+	<Divider />
 	<section class="features" aria-label="Bunpō features">
 		{features.map((feature) => (
 			<a href={feature.href}>

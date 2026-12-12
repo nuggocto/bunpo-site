@@ -12,7 +12,7 @@ const { label, code, wrap = false } = Astro.props;
 <div class="code-frame">
 	<div class="code-bar">
 		<span>{label}</span>
-		<button type="button" class="copy-btn" data-copy={code} aria-label={`Copy: ${label}`}>copy</button>
+		<button type="button" class="copy-btn" data-copy={code} aria-label={`Copy: ${label}`}>Copy</button>
 	</div>
 	{/* Cloudflare's email obfuscation reads "bunpo@v0.1.2" as an address and
 	    rewrites it in the HTML; commands are never addresses. */}
