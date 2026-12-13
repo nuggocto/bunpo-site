@@ -3,6 +3,8 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
 	const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 
 	const select = (tab: HTMLButtonElement) => {
+		if (tab.getAttribute("aria-selected") === "true") return;
+		const previous = root.querySelector('[role="tabpanel"]:not([hidden])');
 		for (const t of tabs) {
 			const selected = t === tab;
 			t.setAttribute("aria-selected", String(selected));
@@ -10,6 +12,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
 			const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
 			if (panel) panel.hidden = !selected;
 		}
+		root.dispatchEvent(new CustomEvent("tabchange", { detail: previous }));
 	};
 
 	for (const [i, tab] of tabs.entries()) {

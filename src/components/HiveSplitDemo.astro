@@ -63,7 +63,10 @@ const shortName = (name: string) => name.replace("tests/test_", "").replace(".py
 					{state.machines.map((machine) => {
 						const idle = slowest - machine.total;
 						const cells = machine.files.flatMap((file) =>
-							Array.from({ length: file.minutes }, () => file),
+							Array.from({ length: file.minutes }, (_, minute) => ({
+								key: `${shortName(file.name)}-${minute}`,
+								duplicate: "duplicate" in file && file.duplicate,
+							})),
 						);
 						return (
 							<div class="comb-row">
@@ -77,9 +80,11 @@ const shortName = (name: string) => name.replace("tests/test_", "").replace(".py
 											class:list={{
 												idle: i >= machine.total,
 												verified: state.id === "verified",
-												duplicate: cells[i] && "duplicate" in cells[i] && cells[i].duplicate,
+												duplicate: cells[i]?.duplicate,
 											}}
+											data-cell={cells[i]?.key}
 											transform={`translate(${i * 20} 0)`}
+											style={`--cell:${i}`}
 											d="M10 1l8.5 5.5v11L10 23l-8.5-5.5v-11Z"
 										/>
 									))}
@@ -101,4 +106,37 @@ const shortName = (name: string) => name.replace("tests/test_", "").replace(".py
 
 <script>
 	import "../scripts/tabs";
+
+	// All panels share one grid area, so both sets of positions are measurable.
+	const demo = document.querySelector(".hive-box");
+	demo?.addEventListener("tabchange", (event) => {
+		if (!(event instanceof CustomEvent) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const previous: HTMLElement = event.detail;
+		const current = demo.querySelector('[role="tabpanel"]:not([hidden])');
+		if (!previous || !current || current.id === "hive-panel-verified") return;
+
+		const origins = new Map<string, DOMRect>();
+		for (const cell of previous.querySelectorAll<SVGPathElement>("[data-cell]")) {
+			origins.set(cell.dataset.cell ?? "", cell.getBoundingClientRect());
+		}
+		const scale = current.querySelector("svg")?.getScreenCTM()?.a;
+		if (!scale) return;
+		const cells = [...current.querySelectorAll<SVGPathElement>("[data-cell]")];
+		for (const cell of cells) {
+			for (const animation of cell.getAnimations()) animation.cancel();
+		}
+		const ends = cells.map((cell) => cell.getBoundingClientRect());
+		for (const [i, cell] of cells.entries()) {
+			const start = origins.get(cell.dataset.cell ?? "");
+			const end = ends[i];
+			if (!start || !end) continue;
+			const x = (start.x - end.x) / scale;
+			const y = (start.y - end.y) / scale;
+			if (Math.abs(x) + Math.abs(y) < 1) continue;
+			cell.animate(
+				[{ translate: `${x}px ${y}px` }, { translate: "0 0" }],
+				{ duration: 480, delay: i * 6, easing: "cubic-bezier(.5,0,.15,1)", fill: "backwards" },
+			);
+		}
+	});
 </script>

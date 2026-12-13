@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 390" width="500" height="390" stroke="#221d18" fill="#221d18" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+	<title>Mitsu checks the map</title>
+	<path d="M40 375q146-11 409-2c-83 9-344 10-409 2Z" stroke="none"/>
+	<path d="M211 294q18 48 10 69m61-69q-18 48-10 69" stroke-width="21" fill="none"/>
+	<path d="M236 369q-2-29-39-29c-25-3-39 9-41 29Zm20 0q1-29 39-29c25-3 39 9 41 29Z" fill="#f34423"/>
+	<path d="M158 361h75m27 0h72m-123-18-8 7m-6-8-8 7m98-6 8 7m6-8 8 7" stroke-width="5" stroke="#fff9e6"/>
+	<path d="M161 278c-84-5-111-44-93-68-42-32-37-84 6-84 42 0 75 81 87 152Z" fill="#fffdf3"/>
+	<path d="M68 210q37 1 74 46m-25-59q-14-38-39-46" fill="none" stroke-width="3"/>
+	<path d="M151 201q19-59 93-57 93 0 98 68c14 161-222 170-191-11Z" fill="#ffbe24"/>
+	<path d="M165 295q63 24 164-12l-15 28q-84 31-134 2Z"/>
+	<path d="M159 156q59-37 153 25c-11 45-137 39-153-25Z" fill="#f34423"/>
+	<g transform="rotate(-9 229 138)">
+		<path d="M126 148c-16-66 37-118 107-107 65 10 103 80 73 128-34 51-165 50-180-21Z" fill="#ffbe24"/>
+		<path d="M147 101q12-25 41-36" fill="none" stroke="#ffedac" stroke-width="6"/>
+		<path d="M175 152c-5-40 34-71 77-51 18-21 51-10 61 27 9 43-21 76-76 73-36-2-59-21-62-49Z" fill="#fff1cd" stroke-width="4"/>
+		<path d="M199 52Q175 9 120 18m125 32Q240 7 189 7" stroke-width="6" fill="none"/>
+		<ellipse cx="115" cy="18" rx="14" ry="8"/>
+		<ellipse cx="186" cy="7" rx="14" ry="8"/>
+		<path d="M207 120q10-2 16-10m46-1q6 7 15 7" stroke-width="4" fill="none"/>
+		<ellipse cx="221" cy="141" rx="7" ry="11"/>
+		<ellipse cx="275" cy="135" rx="7" ry="11"/>
+		<ellipse cx="253" cy="149" rx="5" ry="3" stroke-width="2"/>
+		<ellipse cx="203" cy="163" rx="11" ry="6" fill="#ff8760" stroke="none"/>
+		<ellipse cx="296" cy="153" rx="9" ry="6" fill="#ff8760" stroke="none"/>
+		<ellipse cx="251" cy="172" rx="6" ry="8"/>
+	</g>
+	<g transform="rotate(5 235 238)">
+		<path d="m125 164 83 31 81-24 93 24-19 122-92-24-77 28-86-34Z" fill="#fffbec"/>
+		<path d="m210 197 76-23-18 117-71 26Z" fill="#f4d898" stroke="none"/>
+		<path d="m208 195-14 126m95-150-18 122" fill="none" stroke-width="3"/>
+		<path d="M149 260c8-30 47-5 34 15-24 31-43-68 17-44s28-34 52-6 2 82-14 51c-10-19 32-28 53-11s46-14 40-38" fill="none" stroke-dasharray="6 8" stroke-width="4"/>
+		<path d="m318 209 25 21m-2-24-22 26" stroke="#e8371d" stroke-width="8"/>
+		<circle cx="149" cy="260" r="7" fill="#ffbe24" stroke-width="3"/>
+		<path d="M117 212c-26-10-35 45-3 47q24 2 14-14 11-11 3-18 4-13-14-15Zm264 2c23 4 22 51-10 48-17-1-18-12-10-19q-9-11 3-19 0-13 17-10Z" fill="#fffdf3"/>
+		<path d="m131 227-10-3m7 21-12-3m248-18 11 2m-14 17 10 1" stroke-width="3"/>
+	</g>
+	<g transform="rotate(14 374 92)">
+		<path d="M338 67c4-48 83-47 77 3-3 23-29 22-29 37h-21c-3-26 22-23 23-39 1-14-25-17-27 4Z" fill="#f34423"/>
+		<circle cx="375" cy="130" r="12" fill="#ffbe24"/>
+	</g>
+	<path d="m419 125 25 12m-34 4 9 11M94 97l-34-4m39-13L76 66" fill="none" stroke-width="4"/>
+</svg>

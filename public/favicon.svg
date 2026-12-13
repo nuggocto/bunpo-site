@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#221d18" stroke="#221d18" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
 	<title>Mitsu</title>
-	<path fill="#f3a137" stroke="#743c13" stroke-width="2.4" d="M2 37C2 22 15 11 32 11c17 0 30 12 30 28 0 14-13 23-30 23S2 53 2 37Z"/>
-	<path fill="#ffedc5" d="M4 38c0-10 6-17 13-17 3 0 6 1 8 4 12-6 26 3 25 16-1 11-11 16-23 15C13 55 4 48 4 38Z"/>
-	<g stroke="#633310" stroke-linecap="round">
-		<path stroke-width="3.6" d="M21 17Q18 7 9 6m28 10Q36 7 29 4"/>
-		<path stroke-width="3" d="M17 43q4 5 10 2"/>
+	<path d="M17 51 9 59l10 1 4-5c8 5 15 8 21 5l1-8-24-9Z" fill="#f34624"/>
+	<path d="M6 39C2 19 21 8 40 12c12 2 22 12 22 26 0 15-12 20-26 20C19 58 8 51 6 39Z" fill="#ffbe24"/>
+	<path d="M22 41c-1-12 10-20 21-14 7-8 17-2 18 10 1 13-9 19-21 19-11 0-17-5-18-15Z" fill="#fff1cd" stroke-width="2.4"/>
+	<path d="M24 17Q18 6 6 7m31 6Q33 4 24 4" fill="none" stroke-width="3.6"/>
+	<g stroke="none">
+		<ellipse cx="6" cy="7" rx="6" ry="4"/>
+		<ellipse cx="23" cy="4" rx="6" ry="4"/>
+		<ellipse cx="35" cy="37" rx="3" ry="4.3"/>
+		<ellipse cx="53" cy="35" rx="2.8" ry="4.2"/>
+		<ellipse cx="45" cy="40" rx="2.1" ry="1.6"/>
+		<ellipse cx="31" cy="44" rx="4" ry="2.4" fill="#ff8760"/>
 	</g>
-	<g fill="#592b0c">
-		<ellipse cx="9" cy="6" rx="5" ry="3.5" transform="rotate(18 9 6)"/>
-		<ellipse cx="29" cy="4" rx="5" ry="3.5" transform="rotate(25 29 4)"/>
-		<ellipse cx="11.5" cy="34" rx="2.9" ry="3.7"/>
-		<ellipse cx="34" cy="37" rx="3.2" ry="3.9"/>
-		<ellipse cx="21" cy="38" rx="2" ry="1.4"/>
-	</g>
+	<path d="M39 45q6 7 12-1" fill="none"/>
 </svg>

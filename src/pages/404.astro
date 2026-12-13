@@ -1,44 +1,49 @@
 ---
-import Accent from "../components/Accent.astro";
-import PageIntro from "../components/PageIntro.astro";
 import Base from "../layouts/Base.astro";
+import { asset } from "../lib/asset";
 ---
 
-<Base
-	title="Page not found — Bunpō"
-	description="This page is not in the split."
-	noindex
->
-	<PageIntro
-		art="404"
-		artAlt="Mitsu holds a honeycomb cell up to an empty, red-dashed hexagon with a question mark."
-	>
-		<Fragment slot="title">Page not <Accent>found</Accent></Fragment>
-		This page is not in the split. Mitsu checked every manifest and came up empty, so it moved or
-		never existed.
-		<Fragment slot="links">
-			<a href="/" class="btn">Back home →</a>
-			<a href="/install">Install Bunpō</a>
-			<a href="/guides">Read a runner guide</a>
-		</Fragment>
-	</PageIntro>
-
-	<section class="band not-found">
-		<div class="band-head">
-			<div class="band-label">
-				<strong>404</strong>
-				<span>exit status 1</span>
-			</div>
-			<div>
-				<div class="code-frame" role="status">
-					<div class="code-bar">bunpo verify</div>
-					<pre class="code-wrap"><code><span class="not-found-cmd">echo "$URL" | bunpo verify</span>
-<span class="not-found-err">bunpo verify: error:</span> 1 page in the URL but assigned to no machine</code></pre>
-				</div>
-				<p class="muted">
-					Check the address for a typo, or pick a page from the menu above.
-				</p>
+<Base title="404 · Page not found — Bunpō" description="Mitsu took a wrong turn. Find your way back to Bunpō." noindex>
+	<section class="lost">
+		<div>
+			<h1>404<br /><em class="accent">Wrong turn.</em></h1>
+			<p>Mitsu checked the map twice. This page isn’t on it.</p>
+			<div class="actions">
+				<a href="/" class="btn">← Back home</a>
+				<a href="/guides">Find a guide</a>
 			</div>
 		</div>
+		<img src={asset("/brand/mitsu-404.webp")} alt="A puzzled Mitsu traces a route on a folded map." width="1000" height="780" />
 	</section>
 </Base>
+
+<style>
+	.lost {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+		align-items: center;
+		min-height: 65svh;
+		padding-top: 3rem;
+	}
+
+	.lost img {
+		width: min(100%, 32rem);
+		margin-inline: auto;
+	}
+
+	@media (max-width: 760px) {
+		.lost {
+			grid-template-columns: 1fr;
+			text-align: center;
+		}
+
+		.actions {
+			justify-content: center;
+		}
+
+		.lost img {
+			max-width: 22rem;
+		}
+	}
+</style>

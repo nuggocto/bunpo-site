@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 530" fill="#221d18" stroke="#221d18" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+	<title>Mitsu on a red scooter</title>
+	<defs>
+		<g id="tyre">
+			<circle r="63"/>
+			<path d="M-50 26Q-43 43-25 50M-16 54l5 1M43-34l5 8" stroke="#fff4d8" stroke-width="3"/>
+			<circle r="44" fill="#fffae9"/>
+			<circle r="31" fill="#edbb76" stroke-width="4"/>
+			<circle r="23" stroke-width="5" stroke-dasharray="1 17" fill="none"/>
+			<circle r="13" fill="#fff9e6" stroke-width="4"/>
+			<circle r="4" stroke="none"/>
+		</g>
+		<path id="glint" d="M0-21C2-6 4-3 15 0 4 2 2 5 0 21-2 6-4 3-15 0-4-3-2-6 0-21Z" stroke-width="3"/>
+		<pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+			<circle r="1.25" cx="2" cy="2" stroke="none"/>
+		</pattern>
+	</defs>
+
+	<!-- Sparks, wind and the road -->
+	<g class="sparks">
+		<use href="#glint" transform="translate(556 101) scale(1.25)" fill="#ffbf29"/>
+		<use href="#glint" transform="translate(588 134) scale(.6)"/>
+		<use href="#glint" transform="translate(96 266) scale(.85)" fill="#ffbf29"/>
+		<use href="#glint" transform="translate(71 243) scale(.47)"/>
+		<use href="#glint" transform="translate(632 336) scale(.66)"/>
+	</g>
+	<g class="wind" stroke-width="3.5">
+		<path d="M36 323h89m-63 13h35M8 323h12m43 52h70m-46 14h21M149 63h54m12 0h8M113 82h47"/>
+		<path d="M7 220h116m-89-11h35M90 361h29M13 336h25" stroke-width="2.5"/>
+	</g>
+	<g stroke="none">
+		<path d="M76 501q75-9 189-8l247-3q95-1 135 4c-55 7-509 13-571 7Z"/>
+		<path d="M292 514q95-6 179-4l-7 3q-69 4-172 1m-28 1-56 2 12-4 47-1M59 489l-45 2 5-4 43-1m508 20 48-1-8 3-42 2"/>
+	</g>
+	<g class="puff" stroke-width="4" fill="#fffdf3">
+		<path d="M147 458c-26-5-41 4-55 10-17 8-31 3-32-8-26 8-40-8-34-23-15-17 2-38 20-30 12-19 42-9 41 10 12-2 18 5 17 13 10-3 21 3 21 11l29 6"/>
+		<path d="M26 437q3-10 14-10m47-10-2 6m-25 37q-1-7 6-10m38-20-4 3" fill="none" stroke-width="3"/>
+		<circle cx="11" cy="395" r="6"/>
+		<circle cx="112" cy="477" r="5"/>
+	</g>
+	<g class="ride">
+		<g transform="translate(233 435)">
+			<use href="#tyre" class="wheel"/>
+		</g>
+		<g transform="translate(543 427) scale(1.04)">
+			<use href="#tyre" class="wheel"/>
+			<path d="M-33-52l26 60q8 8 17-3l-9-67Z" fill="#fff4d8"/>
+			<circle r="4" stroke-width="2"/>
+		</g>
+
+		<!-- Chassis, exhaust and saddle -->
+		<g class="suspension">
+			<path d="M317 314q20 16 33 60t39 40l55-4q25-4 19-40l-10-85 45-21 25 100-53 76-205 6-51-103Z"/>
+			<path d="M150 428l-15 5-4 23 73 4 8-32Z"/>
+			<path d="M151 440q-9 7-5 20l102 1q14-3 18-21Z" fill="#fffae9" stroke-width="4"/>
+			<path d="M156 449h50m15 0h6" fill="none" stroke-width="3"/>
+			<path d="M183 360q-14 3-16 13l-6 25 24-1 12-35Z" fill="#ffbb22"/>
+			<path d="M179 349q-2-11 13-13l53-5 2 12Z" fill="#fff3cd"/>
+			<path d="M216 324c0-13 12-23 27-23l82-2q28-1 34 18l-5 18-130 10Z"/>
+			<path d="M230 320q1-8 14-9l41-2" stroke="#fff9e6" fill="none" stroke-width="3"/>
+			<path d="M246 331c-54 4-87 44-96 94q-2 9 10 9l155-3q42-1 39-41c-4-39-29-65-61-63Z" fill="#f14225"/>
+			<path d="M153 426q14-6 77-9l55-2c40-3 57-23 53-62 29 44 14 74-25 75l-158 3Z" fill="#b32318" stroke="none"/>
+			<path d="M170 412c8-41 47-65 86-65 42 0 64 18 65 51" fill="none" stroke-width="3"/>
+			<path d="M173 395q17-43 72-52-45 13-72 52" fill="#fff5e0" stroke="none"/>
+			<path d="M186 410l11-21m1 21 11-21m1 21 11-21" stroke-width="5.5"/>
+			<g transform="translate(267 383) rotate(-8)">
+				<circle r="31" fill="#fff6da" stroke-width="4"/>
+				<path d="M-16-2l11 12L17-10" fill="none" stroke-width="9"/>
+			</g>
+			<path d="M340 429h88q43 0 48-30l10-17-46 12-91 14Z"/>
+
+			<!-- Striped jersey, wings and scarf -->
+			<path d="M265 233C226 219 123 161 154 116c30-43 100 8 124 101Z" fill="#b0d8d2"/>
+			<g class="wing">
+				<path d="M266 232C213 221 95 205 105 155 115 108 213 135 266 232Z" fill="#fffcf0"/>
+				<path d="M112 175q46 36 138 48c-65-4-124-18-138-48Z" fill="#9dcfc9" stroke="none"/>
+				<path d="M124 155q12-15 38-5m-8 21q51 12 96 52m-30-24q-12-19-24-24" stroke-width="3" fill="none"/>
+			</g>
+			<path d="M219 258l-45 21 53 5Z"/>
+			<path d="M217 277c-14-50 46-91 105-87 69 5 69 110 0 123-59 12-95-1-105-36Z" fill="#ffbf24"/>
+			<path d="M219 279c20 17 76 25 106 9l-7 23c-46 8-84 6-99-32" stroke="none" fill="url(#screen)" opacity=".55"/>
+			<path d="M231 222q-13 63 55 94l-39-4q-45-21-26-74Zm43-24q-12 77 63 108l-24 8q-75-30-68-103Z" stroke-width="3"/>
+			<path d="M292 207q-6 35 23 60" fill="none" stroke="#ffedac" stroke-width="5"/>
+			<g class="ribbon">
+				<path d="M304 182C241 104 212 171 142 96Q199 111 209 104C252 84 288 121 304 182Z" fill="#c22519" stroke-width="4"/>
+				<path d="M305 186C267 130 247 127 202 123c-42-4-63-14-88-48l29 3-6-28c44 55 82 22 124 54 29 22 39 51 44 82Z" fill="#f14526"/>
+				<path d="M157 92c22 16 60 8 82 21m21 2q18 16 24 31" fill="none" stroke-width="3"/>
+			</g>
+			<path d="M298 164c-22-17-35 16-21 32-1 25 53 53 85 48l14-28Z" fill="#ee4021"/>
+			<path d="M278 195q3-9 13-11m-2 18q24 21 52 24" fill="none" stroke-width="3"/>
+
+			<!-- Mitsu -->
+			<g class="head">
+				<path d="M281 158C255 68 337 23 412 45c61 18 94 99 59 147-40 56-166 45-190-34Z" fill="#ffbd21"/>
+				<path d="M282 128c20 76 84 102 161 84-72 36-159-1-161-84Z" fill="url(#screen)" opacity=".65" stroke="none"/>
+				<path d="M312 93q14-25 46-30m13-1h5" stroke="#fff4b8" fill="none" stroke-width="7"/>
+				<path d="M337 165c-5-40 32-79 84-56 13-24 48-17 61 24 19 63-28 93-85 88-38-4-56-25-60-56Z" fill="#fff1cd" stroke-width="4"/>
+				<path d="M355 57Q325 9 253 24m156 25Q397 5 340 9" stroke-width="6" fill="none"/>
+				<ellipse cx="249" cy="25" rx="17" ry="10" transform="rotate(-12 249 25)"/>
+				<ellipse cx="336" cy="10" rx="15" ry="8" transform="rotate(-5 336 10)"/>
+				<path d="M241 24l5-2m83-13 4-1" stroke="#fff8e4" stroke-width="3"/>
+				<g class="eyes" stroke="none">
+					<ellipse cx="395" cy="147" rx="10" ry="16"/>
+					<ellipse cx="457" cy="140" rx="8.5" ry="15"/>
+					<circle cx="398" cy="141" r="3.5" fill="#fff8e4"/>
+					<circle cx="459" cy="135" r="3" fill="#fff8e4"/>
+				</g>
+				<path d="M384 118q7-6 15-4m47-3q5-4 12-1" fill="none" stroke-width="4"/>
+				<ellipse cx="432" cy="157" rx="6.5" ry="4" stroke-width="2"/>
+				<ellipse cx="371" cy="173" rx="14" ry="8" fill="#ff8760" stroke="none"/>
+				<ellipse cx="474" cy="162" rx="8" ry="6" fill="#ff8760" stroke="none"/>
+				<path d="M401 178q22 5 45-5c0 25-32 31-45 5Z" stroke-width="4"/>
+				<path d="M415 190q10-8 22-4-10 11-22 4Z" fill="#ff7952" stroke="none"/>
+				<path d="M398 181q-1-4 4-6" fill="none" stroke-width="4"/>
+			</g>
+
+			<!-- Bent knee, sock and running shoe -->
+			<path d="M320 304q17-26 56-24c47 2 29 55 11 92l-32-1q17-37 12-56c-19 14-55 19-47-11Z"/>
+			<path d="M359 346l36 9-15 35-36-7Z" fill="#fffbed" stroke-width="4"/>
+			<path d="M361 352l28 7m-30 1 27 7" stroke="#ed4226" stroke-width="3"/>
+			<path d="M345 366c-11 8-14 31-8 38l101-3q8-30-27-32l-18-9q-10-1-17 14-14 3-31-8Z" fill="#f34224"/>
+			<path d="M406 397c-3-18 10-27 21-24q15 4 15 23Zm-70-1 107-3 2 12-110 2Z" fill="#fffbeb" stroke-width="4"/>
+			<path d="M349 380l14 5m26-18-5 10m16-6-5 9" stroke="#fff8e4" stroke-width="4"/>
+
+			<!-- Leg shield and front mudguard -->
+			<path d="M463 245c27 36-30 62-16 128 8 42-15 42-31 42l-66 1-9 16 102 2q28 0 38-29l35-62-8-99Z" fill="#ef4022"/>
+			<path d="M457 382c-15-52 40-87 14-134" stroke="#fff4cf" stroke-width="5" fill="none"/>
+			<path d="M512 246c19 58 54 92 44 125l-77 24c-7-55 21-85 5-145Z" fill="#f34624"/>
+			<path d="M506 254q31 70 32 88l-18 5q0-34-20-93" fill="#ffefc2" stroke-width="3"/>
+			<path d="M475 408c-11-55 93-88 132-34q11 15-3 16c-50-3-78 3-115 25q-12 6-14-7Z" fill="#f34323"/>
+			<path d="M488 399q30-24 102-18" fill="none" stroke-width="3"/>
+			<path d="M494 380q20-18 51-19" stroke="#fff3cd" fill="none" stroke-width="5"/>
+			<path d="M437 228q41-19 72-22l11 56q-30 8-83-8Z" fill="#f84222"/>
+			<ellipse cx="514" cy="234" rx="23" ry="29" transform="rotate(-13 514 234)" fill="#ffedc5"/>
+			<ellipse cx="519" cy="233" rx="14" ry="22" transform="rotate(-13 519 233)" fill="#ffc12c" stroke-width="3"/>
+			<path d="M515 218q-6 5-4 14" stroke="#fffbe7" stroke-width="4" fill="none"/>
+			<path d="M487 239l-50 21-7-17 55-12Z" stroke-width="3"/>
+
+			<!-- Arm and glove -->
+			<path d="M323 235c-21 31 30 55 99 26l-4-24c-55 14-61 7-75-4Z"/>
+			<path d="M331 247q4 17 42 13" fill="none" stroke="#fff8db" stroke-width="3"/>
+			<path d="M404 240c6-11 15-22 31-18 13-5 23 1 23 7 11 0 16 17 7 23-5 14-22 13-40 9l-13 3Z" fill="#fffbed"/>
+			<path d="M435 222q-8 3-11 10m34-3q-11-3-18 9m25 14q-10 4-16-2" fill="none" stroke-width="3.5"/>
+			<path d="M396 241c-2-10 12-13 18-5l11 24c3 10-12 15-17 8Z" fill="#fffbed" stroke-width="4"/>
+		</g>
+	</g>
+	<g class="beep" fill="#f34423" stroke-width="3">
+		<path d="M552 209l30-26 6 11ZM558 227l53-13 1 11ZM557 245l33 4-2 10Z"/>
+	</g>
+</svg>

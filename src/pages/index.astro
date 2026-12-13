@@ -1,15 +1,15 @@
 ---
 import { Code } from "astro:components";
 import { getCollection } from "astro:content";
-import Accent from "../components/Accent.astro";
-import Divider from "../components/Divider.astro";
+import Mitsu from "../art/mitsu.svg";
 import HiveSplitDemo from "../components/HiveSplitDemo.astro";
-import InstallLine from "../components/InstallLine.astro";
+import QuickInstall from "../components/QuickInstall.astro";
+import Runners from "../components/Runners.astro";
 import SplitResult from "../components/SplitResult.astro";
+import Spot from "../components/Spot.astro";
 import Terminal from "../components/Terminal.astro";
 import { trials } from "../data/benchmarks";
 import Base from "../layouts/Base.astro";
-import { asset } from "../lib/asset";
 import "../styles/home.css";
 
 const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
@@ -59,73 +59,41 @@ const alternatives = [
 		self: true,
 	},
 ];
-
-const features = [
-	{
-		title: "Split by time",
-		description: "Bunpō uses past runtimes to give each machine a fair share of the work.",
-		href: "#how-it-works",
-	},
-	{
-		title: "Verify every file",
-		description:
-			"If a file gets assigned twice or left out, Bunpō fails the build and tells you why.",
-		href: "#workflow",
-	},
-	{
-		title: "Keep it in your CI",
-		description: "Run a single binary with your CI cache, or host a live queue for uneven runners.",
-		href: "/queue",
-	},
-];
 ---
 
 <Base title="Bunpō (分蜂) — Split CI tests by recorded time, verify every file once">
 	<section class="hero">
 		<div class="hero-copy">
-			<h1>
-				Split your tests.<br />
-				Finish <Accent>together.</Accent>
-			</h1>
+			<h1>Split your tests.<br /><em class="accent">Finish together.</em></h1>
 			<p>
-				Bunpō is an open-source CLI that balances test files across CI machines by recorded runtime and verifies that every file is assigned exactly once.
+				Bunpō is an open-source CLI that splits tests across CI machines using past run times. It checks that every file is assigned exactly once.
 			</p>
-			<InstallLine />
 			<div class="hero-links">
-				<a href="/guides" class="start">
-					Get started
-					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M3 10h14m-6-6 6 6-6 6"></path>
+				<QuickInstall />
+				<a href="#how-it-works" class="learn">
+					How it works
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M10 3v14m-6-6 6 6 6-6" />
 					</svg>
 				</a>
-				<a href="/install" class="more-installs">Other ways to install</a>
 			</div>
 		</div>
-		<img class="hero-art" src={asset("/brand/mitsu-meadow.webp")} width="1254" height="1254"
-			fetchpriority="high" alt="Mitsu the bee offers a golden honeycomb cell among the daisies." />
+		<div class="hero-art">
+			<Mitsu role="img" aria-label="Mitsu the bee speeds by on a red scooter, scarf flying." />
+		</div>
 	</section>
 
-	<Divider />
-	<section class="features" aria-label="Bunpō features">
-		{features.map((feature) => (
-			<a href={feature.href}>
-				<img width="1086" height="362" src={asset("/brand/feature-art.webp")} alt="" />
-				<h2>{feature.title}</h2>
-				<p>{feature.description}</p>
-			</a>
-		))}
-	</section>
+	<Runners />
 
 	<section class="story" id="how-it-works">
 		<div>
-			<h2>How the split works</h2>
+			<Spot art="benchmarks" />
+			<h2>Split by time, <em class="accent">not by count.</em></h2>
 			<p>
-				Six files, two machines. In alphabetical order, the slowest files all land on the same machine.
-				The other one sits idle for ten minutes.
+				Six files, two machines. Split them alphabetically and one machine sits idle for ten minutes while the other finishes.
 			</p>
 			<p>
-				Try <strong>By time</strong> to see Bunpō deal out the longest files first.
-				Each file goes to the machine with the least work left.
+				Try <strong>By time</strong>. Bunpō starts with the longest file and gives each one to the machine with the least work left.
 			</p>
 			<a class="next" href="/cli#bunpo-split">Explore the CLI →</a>
 		</div>
@@ -134,7 +102,8 @@ const features = [
 
 	<section class="story" id="benchmarks">
 		<div>
-			<h2>Half the wait on a real test suite</h2>
+			<Spot art="flag" />
+			<h2>Half the wait <em class="accent">on one suite.</em></h2>
 			<p>
 				In our best local result, {files} pytest files split across {trial.afterBars.length} machines
 				finished in {trial.afterHeadline}, down from {trial.beforeHeadline}. The machines finished
@@ -150,10 +119,11 @@ const features = [
 
 	<section class="story" id="workflow">
 		<div>
-			<h2>In your pipeline</h2>
+			<Spot art="cli" />
+			<h2>In your <em class="accent">pipeline.</em></h2>
 			<p>
-				Keep your test runner and your CI provider. Bunpō chooses which files to run and learns from
-				the JUnit reports you already produce.
+				Keep your test runner. Bunpō reads your JUnit reports and saves timings in your CI cache.
+				One binary, no server required.
 			</p>
 			<a class="next" href="/guides">Find your workflow →</a>
 		</div>
@@ -235,9 +205,9 @@ const features = [
 	</section>
 
 	<section class="guides" id="guides">
-		<img src={asset("/brand/mitsu-reading.webp")} width="960" height="640" alt="Mitsu reads a guide with a tiny bee." loading="lazy" />
+		<Spot art="reading" />
 		<div>
-			<h2>Pick your test runner</h2>
+			<h2>Pick your <em class="accent">test runner.</em></h2>
 			<p>Each guide includes a complete GitHub Actions workflow.</p>
 			<ul>
 				{guides.map((guide) => (

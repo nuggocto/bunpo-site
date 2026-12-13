@@ -1,14 +1,7 @@
 ---
 import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/newsreader/400.css";
-import "@fontsource/newsreader/500.css";
-import "@fontsource/newsreader/latin-500-italic.css";
-import "@fontsource/newsreader/600.css";
+import "@fontsource-variable/dm-sans";
 import "../styles/global.css";
 import { LATEST_VERSION } from "../data/releases";
 import { asset } from "../lib/asset";
@@ -36,12 +29,12 @@ const home = path === "/";
 const canonical = new URL(path, Astro.site).href;
 const ogImage = new URL(asset("/brand/og.png"), Astro.site).href;
 const ogImageAlt =
-	"Bunpō — Split your tests. Finish together. Mitsu the bee offers a honeycomb among daisies.";
+	"Bunpō — Split your tests. Finish together. Mitsu the bee races by on a red scooter.";
 const navigation: NavItem[] = [
 	{ href: "/install", label: "Install" },
 	{ href: "/guides", label: "Guides" },
-	{ href: "/queue", label: "Queue" },
 	{ href: "/cli", label: "CLI" },
+	{ href: "/queue", label: "Live queue" },
 	{ href: "/benchmarks", label: "Benchmarks" },
 	{ href: "/changelog", label: "Changelog" },
 ];
@@ -61,7 +54,7 @@ const isCurrent = (href: string, external?: boolean) =>
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-		<meta name="theme-color" content="#ffffff" />
+		<meta name="theme-color" content="#fff8e7" />
 		<link rel="icon" type="image/png" sizes="64x64" href={asset("/favicon.png")} />
 		<link rel="icon" type="image/svg+xml" sizes="any" href={asset("/favicon.svg")} />
 		<link rel="apple-touch-icon" sizes="180x180" href={asset("/apple-touch-icon.png")} />
@@ -80,6 +73,7 @@ const isCurrent = (href: string, external?: boolean) =>
 		<meta name="twitter:image:alt" content={ogImageAlt} />
 	</head>
 	<body>
+		<a class="skip" href="#main">Skip to content</a>
 		<header class="site-header">
 			<div class="wrap header-inner">
 				<a href="/" class="brand-link" aria-label="Bunpō home">
@@ -142,7 +136,7 @@ const isCurrent = (href: string, external?: boolean) =>
 			</div>
 		</header>
 
-		<main>
+		<main id="main">
 			<div class="wrap">
 				<slot />
 			</div>
@@ -152,18 +146,15 @@ const isCurrent = (href: string, external?: boolean) =>
 			<div class="wrap footer-inner">
 				<div class="footer-brand">
 					<img src={asset("/favicon.svg")} alt="" class="footer-mark" width="26" height="26" />
-					<span class="footer-meta"><span>bunpo {LATEST_VERSION}</span> · <span>Apache-2.0</span> · <span>self-hosted, no telemetry</span></span>
+					<span class="footer-meta"><a href="/changelog">Bunpō {LATEST_VERSION}</a> · <span>Apache-2.0</span> · <span>No telemetry</span></span>
 				</div>
 				<div class="footer-links">
-					<a href="/install">install</a>
-					<a href="/guides">guides</a>
-					<a href="/queue">queue</a>
-					<a href="/cli">cli</a>
-					<a href="/benchmarks">benchmarks</a>
-					<a href="/changelog">changelog</a>
+					<a href="/install">Install</a>
+					<a href="/guides">Guides</a>
+					<a href="/cli">CLI</a>
 					<a href="/llms.txt">llms.txt</a>
-					<a href="https://github.com/nuggocto/bunpo/releases" target="_blank" rel="noreferrer">releases</a>
-					<a href="https://github.com/nuggocto/bunpo" target="_blank" rel="noreferrer">source</a>
+					<a href="https://github.com/nuggocto/bunpo/releases" target="_blank" rel="noreferrer">Releases</a>
+					<a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
 					<a href="mailto:hello@bunpo.org">hello@bunpo.org</a>
 				</div>
 			</div>

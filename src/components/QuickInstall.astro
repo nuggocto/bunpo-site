@@ -1,0 +1,28 @@
+---
+import { actionBasic, quickUnix, quickWindows } from "../data/quick-install";
+import { LATEST_VERSION } from "../data/releases";
+import { asset } from "../lib/asset";
+import CopyBlock from "./CopyBlock.astro";
+---
+
+<a href="/install" class="btn" data-quick-install>
+	<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="m4 6 6 6-6 6m9 0h7"/>
+	</svg>
+	Install Bunpō
+</a>
+<dialog id="quick-install" aria-labelledby="install-title">
+	<button type="button" aria-label="Close" class="close">
+		<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+			<path d="m5 5 14 14M19 5 5 19"/>
+		</svg>
+	</button>
+	<h2 id="install-title">Install Bunpō</h2>
+	<p>Choose a command for {LATEST_VERSION} or add the Action to your workflow.</p>
+	<CopyBlock label="Linux and macOS" code={quickUnix} wrap />
+	<CopyBlock label="Windows PowerShell" code={quickWindows} wrap />
+	<CopyBlock label="GitHub Actions" code={actionBasic} wrap />
+	<a href="/install">All installation options →</a>
+</dialog>
+
+<script type="module" src={asset("/scripts/quick-install.js")}></script>

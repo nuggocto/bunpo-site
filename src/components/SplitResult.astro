@@ -33,7 +33,7 @@ const max = Math.max(...groups.map((g) => g.slowest));
 								width={((b.seconds / max) * 200).toFixed(1)}
 								height="14"
 								rx="3"
-								fill={g.id === "after" ? "#608366" : b.seconds === g.slowest ? "#E3A036" : "#D4CCC1"}
+								fill={g.id === "after" ? "var(--amber)" : b.seconds === g.slowest ? "var(--red)" : "#c9bea6"}
 							/>
 						</svg>
 						<span class="result-value">{formatSeconds(b.seconds)}</span>

@@ -3,17 +3,14 @@ import Accent from "../components/Accent.astro";
 import CopyBlock from "../components/CopyBlock.astro";
 import PageIntro from "../components/PageIntro.astro";
 import { INSTALL_PS1_SHA256, INSTALL_SH_SHA256 } from "../data/install-scripts";
+import { actionBasic, quickUnix, quickWindows } from "../data/quick-install";
 import { LATEST_VERSION } from "../data/releases";
 import Base from "../layouts/Base.astro";
 
-const quickUnix = `script=$(curl -fsSL https://bunpo.org/install.sh) && sh -c "$script"`;
 const quickUnixPinned = `${quickUnix} sh --version ${LATEST_VERSION}`;
-const quickWindows = `irm https://bunpo.org/install.ps1 | iex`;
 const downloadUnix = `curl -fsSL https://bunpo.org/install.sh -o install.sh
 sha256sum install.sh # macOS: shasum -a 256 install.sh`;
 const runUnix = `sh install.sh`;
-
-const actionBasic = `- uses: nuggocto/bunpo@v1`;
 
 const actionPinned = `- uses: nuggocto/bunpo@v1
   with:
