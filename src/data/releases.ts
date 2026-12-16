@@ -19,9 +19,30 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v1.0.0";
+export const LATEST_VERSION = "v1.0.1";
 
 export const releases: Release[] = [
+	{
+		version: "v1.0.1",
+		date: "2026-12-16",
+		summary:
+			"Bunpō v1.0.1 fixes dashboard refreshes and keeps the recent-builds list up to date after a Cloudflare index outage.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v1.0.1",
+		notes: [
+			"The dashboard retries unreadable responses and keeps the previous test details visible.",
+			"When a build finishes, the dashboard reloads the timeline and tests even if the final report shares a timestamp with the previous status.",
+			"The Cloudflare Worker retries failed background updates to the recent-builds list even when the build receives no further requests.",
+			"Upgrade bunpo-server or redeploy the Worker to get the fixes. CLI flags, timing caches and the queue protocol are unchanged.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "59b7043072b4cf78cd4ce72116ab2ac1826e87d4d249a6c01a5d458a9504c1e5",
+			"bunpo-linux-arm64": "50bfe47f6a44fe164ea11e30839b7dff16bce6249d44691eaf30cac0f29c8a1d",
+			"bunpo-darwin-amd64": "7bd38fcdd18a2b5141621fbd23120504a94fd4745738dcc999dabfd41350e113",
+			"bunpo-darwin-arm64": "e3b8f2f9713e773717f7d94e2eafd4db93a87731ed0e5d619c0bdc83e97ed2a2",
+			"bunpo-windows-amd64.exe": "fbb37aa6102d36661453fcaf9f76af205ec224df9ecbdca7b73c2d1ad1b00f9b",
+			"bunpo-windows-arm64.exe": "589020ecb19fc5de2ccbed7e439dfd23900b1837fb2abd507394885f5fcd6307",
+		},
+	},
 	{
 		version: "v1.0.0",
 		date: "2026-12-12",
