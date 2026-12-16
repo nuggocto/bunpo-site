@@ -19,9 +19,29 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v1.0.1";
+export const LATEST_VERSION = "v1.0.2";
 
 export const releases: Release[] = [
+	{
+		version: "v1.0.2",
+		date: "2026-12-16",
+		summary: "Bunpō v1.0.2 speeds up test splits, recording and single-test queue scheduling.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v1.0.2",
+		notes: [
+			"Bunpō reads timing caches and run reports with fewer allocations and computes medians only for tests in the current inventory.",
+			"Splits on equal-speed machines are faster, especially without timing history. Test assignments stay the same.",
+			"Recording reuses the sorted manifest and sorts only unexpected test names for diagnostics.",
+			"Upgrade bunpo-server or redeploy the Cloudflare Worker for faster scheduling with --max-batch 1. CLI flags, file formats and the queue protocol remain compatible.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "817db2b91c59e21e9868c406ee59e91be110fc0c786f88bacc981928559c60a4",
+			"bunpo-linux-arm64": "b5c6b753ca6fca00066db6339cfb243805f5a19349c5b0744f5609c36801be1d",
+			"bunpo-darwin-amd64": "2d32846fd6b0544fe3ca00f7a81ec3ae93e0f04145c9a778915e12bb10e57110",
+			"bunpo-darwin-arm64": "08ad356a1f2547d1bb13fc38a774db836e264375e78f22b6c5d0b5a8e77cfb39",
+			"bunpo-windows-amd64.exe": "46dd4e51217b83e69a4d7459a6e37389e40df78fbb990c94035185edb16b0a7e",
+			"bunpo-windows-arm64.exe": "f1562a48a5675e0369e6f892b376dd15c09932965cac10943a8a97bc6cd498d1",
+		},
+	},
 	{
 		version: "v1.0.1",
 		date: "2026-12-16",
