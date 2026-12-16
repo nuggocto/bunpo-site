@@ -19,9 +19,28 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v1.0.2";
+export const LATEST_VERSION = "v1.0.3";
 
 export const releases: Release[] = [
+	{
+		version: "v1.0.3",
+		date: "2026-12-16",
+		summary: "Bunpō v1.0.3 simplifies CLI configuration, file writes and queue validation.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v1.0.3",
+		notes: [
+			"CLI flags, timing caches, manifests, plans, run reports and the queue protocol remain compatible. No migration is needed.",
+			"bunpo record and bunpo --queue now share report options and validation. The CLI and queue runner use the same atomic file writer.",
+			"Both queue servers reuse lease checks and report replay logic.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "2c05afe4c57483be010d8cbaacbebc659526802b2f519f3da963d933a9e4091c",
+			"bunpo-linux-arm64": "aad4e7ca15d937ed643d43c29de2d47261922c008b1840f87f4746b83f3caa1e",
+			"bunpo-darwin-amd64": "5da9502181965cf80e6f1b2763b3e1c7e4b3d341f47be38298bbcfacb7ce5262",
+			"bunpo-darwin-arm64": "5810c96974f5a2ffdb4b235806835a0215cc8ea3c374f09723dd4ba150beee37",
+			"bunpo-windows-amd64.exe": "21d25b1468fb85ddb96ceafd474d875f3c08af9761a99885475c0f24c1cf6d6c",
+			"bunpo-windows-arm64.exe": "72ce80595c09d99df860325a8d2a567a2df6315e874d7740b8809d3a3d7629e2",
+		},
+	},
 	{
 		version: "v1.0.2",
 		date: "2026-12-16",
