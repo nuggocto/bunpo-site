@@ -35,7 +35,7 @@ commands:
     parameters:
       version:
         type: string
-        default: "v1.0.3"
+        default: "v1.1.0"
     steps:
       - run:
           name: Install bunpo
@@ -181,7 +181,7 @@ commands:
     parameters:
       version:
         type: string
-        default: "v1.0.3"
+        default: "v1.1.0"
     steps:
       - run:
           name: Install bunpo

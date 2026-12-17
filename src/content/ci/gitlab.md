@@ -35,7 +35,7 @@ stages:
   - bunpo
 
 variables:
-  BUNPO_VERSION: "v1.0.3"
+  BUNPO_VERSION: "v1.1.0"
 
 .install_bunpo: &install_bunpo
   - |
@@ -183,7 +183,7 @@ stages:
   - bunpo
 
 variables:
-  BUNPO_VERSION: "v1.0.3"
+  BUNPO_VERSION: "v1.1.0"
 
 .install_bunpo: &install_bunpo
   - |

@@ -1,7 +1,8 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import { type CollectionEntry, render } from "astro:content";
 import Article from "../components/Article.astro";
 import Divider from "../components/Divider.astro";
+import { getOrderedGuides } from "../lib/guides";
 import Base from "./Base.astro";
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const ci = entry.collection === "ci";
-const guides = (await getCollection(entry.collection)).sort((a, b) => a.data.order - b.data.order);
+const guides = await getOrderedGuides(entry.collection);
 const title = `Bunpō ${ci ? "on" : "with"} ${entry.data.title}`;
 ---
 

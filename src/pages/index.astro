@@ -1,6 +1,5 @@
 ---
 import { Code } from "astro:components";
-import { getCollection } from "astro:content";
 import Mitsu from "../art/mitsu.svg";
 import HiveSplitDemo from "../components/HiveSplitDemo.astro";
 import QuickInstall from "../components/QuickInstall.astro";
@@ -10,13 +9,17 @@ import Spot from "../components/Spot.astro";
 import Terminal from "../components/Terminal.astro";
 import { trials } from "../data/benchmarks";
 import Base from "../layouts/Base.astro";
+import { getOrderedGuides } from "../lib/guides";
 import "../styles/home.css";
 
-const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
+const guides = await getOrderedGuides("guides");
 
 const trial = trials.find((t) => t.id === "majlisna-backend");
 if (!trial) throw new Error("majlisna-backend trial is missing");
 const files = trial.afterBars.reduce((sum, b) => sum + b.files, 0);
+
+const estimate = `find tests -name 'test_*.py' |
+  bunpo estimate --setup 30s --target 5m`;
 
 const workflow = `# on each of 4 machines
 - uses: nuggocto/bunpo@v1
@@ -142,6 +145,21 @@ const alternatives = [
 					<code>record</code> skips failed files. The next split uses the median of each file’s last five recorded times.
 				</p>
 				<a href="/guides#other-ci">Using another CI provider?</a>
+			</details>
+			<details id="estimate">
+				<summary>How many machines do I need?</summary>
+				<p>
+					Say each machine takes 30 seconds to set up. With timings from a previous run,
+					Bunpō can estimate how few machines you need to finish in five minutes.
+				</p>
+				<div class="code-frame">
+					<div class="code-bar">Compare up to 8 machines</div>
+					<Code code={estimate} lang="bash" theme="github-light" />
+				</div>
+				<p>
+					If no split meets the target, Bunpō shows the fastest one.
+					<a href="/cli#bunpo-estimate">See how the estimate works →</a>
+				</p>
 			</details>
 			<details id="demo">
 				<summary>What does Bunpō verify?</summary>

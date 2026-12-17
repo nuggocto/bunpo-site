@@ -4,7 +4,7 @@ title: "CLI reference"
 summary: "Every command, flag, exit code, environment variable, CI provider detection rule, and .bunpo/ file for bunpo and bunpo-server."
 ---
 
-Reference for `bunpo` and `bunpo-server`. `bunpo split` writes test file paths to standard output and `bunpo summary` writes its slowest-file report to standard output; every command writes status and error messages to standard error. For the live-queue HTTP contract, see [docs/queue-protocol.md](https://github.com/nuggocto/bunpo/blob/shrek/docs/queue-protocol.md). For deploying `bunpo-server` or the Cloudflare Worker, see [docs/self-hosting.md](https://github.com/nuggocto/bunpo/blob/shrek/docs/self-hosting.md).
+Reference for `bunpo` and `bunpo-server`. `bunpo split` writes test identifiers to standard output. `bunpo estimate` and `bunpo summary` write their reports there too. All commands send status and error messages to standard error. For the live-queue HTTP contract, see [docs/queue-protocol.md](https://github.com/nuggocto/bunpo/blob/shrek/docs/queue-protocol.md). For deploying `bunpo-server` or the Cloudflare Worker, see [docs/self-hosting.md](https://github.com/nuggocto/bunpo/blob/shrek/docs/self-hosting.md).
 
 ## Exit codes
 
@@ -31,6 +31,32 @@ find tests -name 'test_*.py' | bunpo split --index 0 --total 4
 | `--speeds` | `BUNPO_SPEEDS`           | Comma-separated positive decimal speed per machine relative to a speed-`1` reference (e.g. `1.6,1`; optional spaces around commas; higher is faster). Rejected with `--plan` (inherited `BUNPO_SPEEDS` is ignored with `--plan`) |
 | `--plan`   | `false`                  | Take this machine's share from `plan.json` instead of stdin (fails exit `1` if `plan.json` has a different run ID)                                                                                                               |
 | `--run-id` | `BUNPO_RUN_ID` or CI env | Identifier for this CI run (empty when unset locally; explicit `""` is exit `2`)                                                                                                                                                 |
+
+### `bunpo estimate`
+
+Pipe in the same complete test list you would give `bunpo split`. Bunpō reads saved timings and compares machine counts without running tests or changing any files.
+
+```sh
+find tests -name 'test_*.py' | bunpo estimate --setup 30s --target 5m
+```
+
+| Flag             | Default  | Description                                                                             |
+| ---------------- | -------- | --------------------------------------------------------------------------------------- |
+| `--max-machines` | `8`      | Compare counts from 1 up to this limit (`1` to `256`), stopping at the number of tests. |
+| `--setup`        | `0s`     | Setup time per machine (0s to 720h in whole milliseconds).                              |
+| `--target`       | Unset    | Desired finish time including setup (1ms to 720h in whole milliseconds).                |
+| `--format`       | `text`   | Output format (`text`, `markdown` or `json`).                                           |
+| `--dir`          | `.bunpo` | Directory containing `timings.json`.                                                    |
+
+Without a target, Bunpō recommends the fastest split, preferring fewer machines on ties. With a target, it recommends the fewest machines that meet it. If none do, it shows the fastest split.
+
+Invalid input exits `2`. A missed target or an unavailable estimate still exits `0`. Check the [JSON result fields](https://github.com/nuggocto/bunpo/blob/shrek/docs/cli.md#json-output-version-1) before setting a CI matrix size.
+
+Bunpō fills gaps in the history with a median and reports how many tests lack timings. If no timings match the list or all matching medians are zero, Bunpō makes no prediction. Run the suite and merge the timings first.
+
+Unset `BUNPO_SPEEDS` before running `estimate`. The estimate assumes equally fast machines that start together and run tests one at a time. Finish time includes setup plus the slowest shard. Total runner time adds setup on every machine to the sum of all test times. With four machines, 30 seconds of setup adds two minutes of runner time. Your CI provider's billing rules may differ.
+
+For a dynamic CI matrix, save the test list once. Run `bunpo estimate --setup 30s --target 5m --format json` on that list. When `status` is `ok`, use `recommended_machines` or, if that is `null`, `fastest_machines`. The linked workflow falls back to at most four machines for missing, partial or all-zero history. Pass that count to `bunpo plan --total` with the same list and timings. Share `plan.json` with all jobs and run `bunpo split --plan` on each machine. See [Choosing a machine count in CI](https://github.com/nuggocto/bunpo/blob/shrek/docs/ci-cost.md).
 
 ### `bunpo plan`
 
@@ -111,7 +137,9 @@ bunpo summary --dir .bunpo --format markdown --top 10
 
 Runs in live-queue worker mode (pulling dynamically sized test batches from a queue server until the build finishes) or queries a build's status with `--status`. Plain `http://` is refused outside loopback unless `--allow-insecure-http` is set.
 
-With `--status`, when the build finished with no unresolved tests or init conflicts, Bunpō pages `/tests` and prints a compact `flaky (passed on retry):` line on standard error if any test had a `failed` or `error` attempt followed by a `passed` attempt in the same build (an `expired` lease followed by a pass is not counted as flaky; at most 5 names plus `and N more`; note that `failed` is terminal on Bunpō's queue server). When `GITHUB_STEP_SUMMARY` is set, `--status` also appends a bounded Markdown summary (verdict, counts, flaky tests when paged, failed/unresolved tests, and top 10 slowest files; write errors warn without changing the exit code). Worker mode never writes `GITHUB_STEP_SUMMARY`.
+When the build finishes with no unresolved tests or init conflicts, `--status` counts distinct batches, retried tests and expired leases when attempt records are complete and consistent. It also shows median and maximum batch sizes and the median and longest lease durations for reported batches when timestamps are consistent.
+
+For these builds, Bunpō pages through `/tests` and prints a compact `flaky (passed on retry):` line on standard error if any test had a `failed` or `error` attempt followed by a `passed` attempt in the same build (an `expired` lease followed by a pass is not counted as flaky; at most 5 names plus `and N more`; note that `failed` is terminal on Bunpō's queue server). When `GITHUB_STEP_SUMMARY` is set, `--status` also appends a bounded Markdown summary (verdict, counts, flaky tests when paged, failed/unresolved tests, and top 10 slowest files; write errors warn without changing the exit code). Worker mode never writes `GITHUB_STEP_SUMMARY`.
 
 ```sh
 # Worker mode (each machine)
@@ -136,11 +164,16 @@ bunpo --queue "$BUNPO_QUEUE_URL" --build "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --
 | `--lease-ttl`           | `1m0s`                                     | Lease TTL duration (`10s` to `10m`, enforced by server)                                                                    |
 | `--max-attempts`        | `3`                                        | Maximum attempts per test file (`1` to `10`)                                                                               |
 | `--max-batch`           | `200`                                      | Maximum test files per lease (`1` to `200`)                                                                                |
+| `--min-batch-duration`  | `0`                                        | Worker only. Target predicted test time per batch in whole milliseconds from `0` to `24h`. Zero keeps guided batching.     |
 | `--path-prefix`         | `""`                                       | Relative directory prepended to every path in the reports (must not contain `::`)                                          |
 | `--report`              | _(required in worker mode)_                | Repeat for each required report. A missing, empty or invalid report makes the entire batch retryable.                      |
 | `--run-id`              | `BUNPO_RUN_ID` or CI env (`--status` only) | Identifier for this CI run written into `report-0.json` with `--status` (exit `2` if passed without `--status`)            |
 | `--status`              | `false`                                    | Print verdict and write `report-0.json` when build finished with no unresolved tests or conflicts                          |
 | `--total`               | `BUNPO_TOTAL` or CI env                    | Number of parallel machines in worker mode (`1` to `256`)                                                                  |
+
+If runner startup dominates short batches, [upgrade the server and clients](https://github.com/nuggocto/bunpo/blob/shrek/docs/self-hosting.md#upgrading-the-queue), then try `--min-batch-duration 10s` on every worker in a new build. All workers must agree. Omit the flag with `--status`.
+
+The server caps the requested minimum at one machine's share of pending first attempts. The 10 seconds refer to predicted test time. The target sets no launch delay or minimum runtime. If all pending predictions are zero, the server sizes batches by file count. `--max-batch` still applies and retries run alone. Larger batches can take longer to recover if a worker dies.
 
 ### `bunpo version` and `bunpo help`
 
@@ -163,18 +196,18 @@ bunpo-server --addr 127.0.0.1:8080 --data /var/lib/bunpo
 
 ## Environment variables
 
-| Variable                                      | Used by                                            | Purpose                                                                                                                                                                              |
-| --------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `BUNPO_INDEX`                                 | `split`, `record`, `--queue`                       | Portable 0-based machine index (`0` to `255`). Overrides CI provider variables; overridden by `--index`.                                                                             |
-| `BUNPO_TOTAL`                                 | `split`, `plan`, `record` (cross-check), `--queue` | Portable machine count (`1` to `256`). Overrides CI provider variables; overridden by `--total`.                                                                                     |
-| `BUNPO_SPEEDS`                                | `split`, `plan`                                    | Comma-separated positive decimal speed factors per machine relative to speed `1` (e.g. `1.6,1`; optional spaces around commas). Overridden by `--speeds`; ignored by `split --plan`. |
-| `BUNPO_RUN_ID`                                | `split`, `plan`, `--queue --status`                | Portable CI run identifier (1 to 256 bytes, valid UTF-8, no control characters, not only whitespace). Overrides CI provider variables; overridden by `--run-id`.                     |
-| `BUNPO_QUEUE_TOKEN`                           | `bunpo --queue`, `bunpo-server`                    | Write bearer token (`>= 16` bytes, distinct from read token). Fallback for `--status`. Stripped from child test command environments.                                                |
-| `BUNPO_QUEUE_READ_TOKEN`                      | `bunpo --queue --status`, `bunpo-server`           | Read-only bearer token (`>= 16` bytes, distinct from write token). Preferred by `--status` and used in the browser dashboard. Stripped from child test command environments.         |
-| `BUNPO_TESTS_FILE`                            | Child command of `bunpo --queue`                   | Absolute path to the newline-delimited list of test files in the current lease (e.g. `.bunpo/queue-<runner-id>.txt`).                                                                |
-| `GITHUB_ACTIONS`                              | `bunpo`                                            | When `true`, formats warnings, errors, and notices as GitHub Actions workflow commands (`::warning::`, `::error::`, `::notice::`) and tailors missing-flag hints.                    |
-| `GITHUB_STEP_SUMMARY`                         | `merge`, `--queue --status`                        | Path to append a bounded Markdown summary (at most 64 KiB). Treated strictly as an output sink (never changes `timings.json` or exit codes; write errors only warn).                 |
-| `NO_COLOR`, `COLORTERM`, `TERM`, `WT_SESSION` | `bunpo`                                            | Control ANSI label colors on terminal stderr (`NO_COLOR` non-empty or `TERM=dumb` disables color; `COLORTERM=truecolor` or `24bit` enables truecolor).                               |
+| Variable                                      | Used by                                            | Purpose                                                                                                                                                                      |
+| --------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BUNPO_INDEX`                                 | `split`, `record`, `--queue`                       | Portable 0-based machine index (`0` to `255`). Overrides CI provider variables; overridden by `--index`.                                                                     |
+| `BUNPO_TOTAL`                                 | `split`, `plan`, `record` (cross-check), `--queue` | Portable machine count (`1` to `256`). Overrides CI provider variables; overridden by `--total`.                                                                             |
+| `BUNPO_SPEEDS`                                | `split`, `plan`                                    | Positive decimal speeds relative to `1`, one per machine (e.g. `1.6,1`). `--speeds` overrides this value. `split --plan` ignores it. Unset it for `estimate`.                |
+| `BUNPO_RUN_ID`                                | `split`, `plan`, `--queue --status`                | Portable CI run identifier (1 to 256 bytes, valid UTF-8, no control characters, not only whitespace). Overrides CI provider variables; overridden by `--run-id`.             |
+| `BUNPO_QUEUE_TOKEN`                           | `bunpo --queue`, `bunpo-server`                    | Write bearer token (`>= 16` bytes, distinct from read token). Fallback for `--status`. Stripped from child test command environments.                                        |
+| `BUNPO_QUEUE_READ_TOKEN`                      | `bunpo --queue --status`, `bunpo-server`           | Read-only bearer token (`>= 16` bytes, distinct from write token). Preferred by `--status` and used in the browser dashboard. Stripped from child test command environments. |
+| `BUNPO_TESTS_FILE`                            | Child command of `bunpo --queue`                   | Absolute path to the newline-delimited list of test files in the current lease (e.g. `.bunpo/queue-<runner-id>.txt`).                                                        |
+| `GITHUB_ACTIONS`                              | `bunpo`                                            | When `true`, formats warnings, errors, and notices as GitHub Actions workflow commands (`::warning::`, `::error::`, `::notice::`) and tailors missing-flag hints.            |
+| `GITHUB_STEP_SUMMARY`                         | `merge`, `--queue --status`                        | Path to append a bounded Markdown summary (at most 64 KiB). Treated strictly as an output sink (never changes `timings.json` or exit codes; write errors only warn).         |
+| `NO_COLOR`, `COLORTERM`, `TERM`, `WT_SESSION` | `bunpo`                                            | Control ANSI label colors on terminal stderr (`NO_COLOR` non-empty or `TERM=dumb` disables color; `COLORTERM=truecolor` or `24bit` enables truecolor).                       |
 
 ### CI provider detection (index, total, and run ID)
 
@@ -248,13 +281,13 @@ Any command that reads a test list (`split`, `plan`, `verify`, `--queue`) accept
 
 Every command opens `--dir` (default `.bunpo`) via `os.Root`, preventing path traversal or symlink escape.
 
-| File                    | Format version               | Written by                                     | Read by                                        | Purpose                                                                                                                                      |
-| ----------------------- | ---------------------------- | ---------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `timings.json`          | Writes `2`, reads `1` or `2` | `merge`                                        | `split`, `plan`, `merge`, `summary`, `--queue` | Versioned per-file timing history (up to 5 samples/file; pruned after 30 merges unseen) and the last 30 `merged_runs` IDs.                   |
-| `plan.json`             | `3`                          | `plan`                                         | `split --plan`                                 | Precomputed shards, `run_id`, per-machine `speeds`, and input/timings digest shared across machines.                                         |
-| `manifest-<index>.json` | `3`                          | `split`                                        | `record`, `verify`                             | Machine's assigned files, machine count, `run_id`, `speed`, and input/timings digest.                                                        |
-| `report-<index>.json`   | `3`                          | `record`, `--queue --status` (`report-0.json`) | `merge`                                        | Per-file observed durations (normalized to speed-`1` baseline, plus untimed failure markers) and `run_id`; removed by `merge` after folding. |
-| `queue-<runner-id>.txt` | plain text                   | `--queue`                                      | Child test command (`BUNPO_TESTS_FILE`)        | Current leased batch's file paths, one per line; removed when `bunpo --queue` exits.                                                         |
+| File                    | Format version               | Written by                                     | Read by                                                    | Purpose                                                                                                                                      |
+| ----------------------- | ---------------------------- | ---------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timings.json`          | Writes `2`, reads `1` or `2` | `merge`                                        | `split`, `estimate`, `plan`, `merge`, `summary`, `--queue` | Versioned per-file timing history (up to 5 samples/file; pruned after 30 merges unseen) and the last 30 `merged_runs` IDs.                   |
+| `plan.json`             | `3`                          | `plan`                                         | `split --plan`                                             | Precomputed shards, `run_id`, per-machine `speeds`, and input/timings digest shared across machines.                                         |
+| `manifest-<index>.json` | `3`                          | `split`                                        | `record`, `verify`                                         | Machine's assigned files, machine count, `run_id`, `speed`, and input/timings digest.                                                        |
+| `report-<index>.json`   | `3`                          | `record`, `--queue --status` (`report-0.json`) | `merge`                                                    | Per-file observed durations (normalized to speed-`1` baseline, plus untimed failure markers) and `run_id`; removed by `merge` after folding. |
+| `queue-<runner-id>.txt` | plain text                   | `--queue`                                      | Child test command (`BUNPO_TESTS_FILE`)                    | Current leased batch's file paths, one per line; removed when `bunpo --queue` exits.                                                         |
 
 **Upgrading `timings.json` from version 1 to version 2:** Bunpō reads existing version 1 timing caches (treating them as having no recorded `merged_runs`) and writes version 2 on the next `merge`. Because older `v0.1.x` binaries only read version 1, any branch still pinned to `v0.1.x` that restores a cache written by `v0.2.0` will fail with `timing file version 2; this build reads version 1`. Upgrade every branch sharing the cache, or bump the cache key prefix (for example from `bunpo-timings-` to `bunpo-timings-v2-`).
 

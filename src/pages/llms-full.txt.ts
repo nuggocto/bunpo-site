@@ -1,12 +1,13 @@
-import { getCollection, getEntry } from "astro:content";
+import { getEntry } from "astro:content";
 import type { APIRoute } from "astro";
 import { LATEST_VERSION } from "../data/releases";
+import { getOrderedGuides } from "../lib/guides";
 
 export const GET: APIRoute = async ({ site }) => {
 	const cli = await getEntry("docs", "cli");
 	if (!cli) throw new Error("Missing src/content/docs/cli.md");
-	const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
-	const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.data.order);
+	const guides = await getOrderedGuides("guides");
+	const ciGuides = await getOrderedGuides("ci");
 	const url = (p: string) => new URL(p, site).href;
 
 	const sections: string[] = [

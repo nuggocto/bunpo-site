@@ -1,11 +1,11 @@
 ---
-import { getCollection } from "astro:content";
 import Accent from "../../components/Accent.astro";
 import PageIntro from "../../components/PageIntro.astro";
 import Base from "../../layouts/Base.astro";
+import { getOrderedGuides } from "../../lib/guides";
 
-const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
-const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.data.order);
+const guides = await getOrderedGuides("guides");
+const ciGuides = await getOrderedGuides("ci");
 ---
 
 <Base
@@ -23,6 +23,11 @@ const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.dat
 
 	<section class="band" id="runners">
 		<h2>Test runners</h2>
+		<p>
+			Already have timings? Use <a href="/cli#bunpo-estimate"><code>bunpo estimate</code></a>
+			to choose a machine count, or
+			<a href="https://github.com/nuggocto/bunpo/blob/shrek/docs/ci-cost.md">set the CI matrix size on each run</a>.
+		</p>
 		<ul class="runner-list">
 			{
 				guides.map((g) => (

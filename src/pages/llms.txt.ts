@@ -1,10 +1,10 @@
-import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { LATEST_VERSION } from "../data/releases";
+import { getOrderedGuides } from "../lib/guides";
 
 export const GET: APIRoute = async ({ site }) => {
-	const guides = (await getCollection("guides")).sort((a, b) => a.data.order - b.data.order);
-	const ciGuides = (await getCollection("ci")).sort((a, b) => a.data.order - b.data.order);
+	const guides = await getOrderedGuides("guides");
+	const ciGuides = await getOrderedGuides("ci");
 	const url = (p: string) => new URL(p, site).href;
 
 	const lines = [
@@ -32,6 +32,7 @@ export const GET: APIRoute = async ({ site }) => {
 		"## Source & specifications",
 		"",
 		"- [GitHub repository](https://github.com/nuggocto/bunpo)",
+		"- [Choosing a machine count with bunpo estimate](https://github.com/nuggocto/bunpo/blob/shrek/docs/ci-cost.md)",
 		"- [Queue HTTP protocol specification](https://github.com/nuggocto/bunpo/blob/shrek/docs/queue-protocol.md)",
 		"- [Self-hosting guide](https://github.com/nuggocto/bunpo/blob/shrek/docs/self-hosting.md)",
 		"",

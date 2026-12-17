@@ -12,6 +12,26 @@ import {
 import { CLI_ASSETS, LATEST_VERSION, releases } from "../src/data/releases";
 import { SECURITY_TXT } from "../src/pages/.well-known/security.txt";
 
+const guideSlugs = {
+	guides: [
+		"bun",
+		"csharp",
+		"cypress",
+		"dart",
+		"go",
+		"java",
+		"jest",
+		"minitest",
+		"phpunit",
+		"playwright",
+		"pytest",
+		"rspec",
+		"swift",
+		"vitest",
+	],
+	ci: ["buildkite", "circleci", "forgejo", "gitlab", "jenkins", "woodpecker"],
+};
+
 describe("site content & data integrity", () => {
 	test("worked example is genuinely alphabetical by name and balances 22m/12m into 17m/17m", () => {
 		const byNameOrder = workedExample.byName.flatMap((m) => m.files.map((f) => f.name));
@@ -30,60 +50,33 @@ describe("site content & data integrity", () => {
 		expect(byTimingTotals).toEqual([17, 17]);
 	});
 
-	test("all fourteen runner guides use bash and the current Action major", () => {
-		const expected = [
-			"bun.md",
-			"csharp.md",
-			"cypress.md",
-			"dart.md",
-			"go.md",
-			"java.md",
-			"jest.md",
-			"minitest.md",
-			"phpunit.md",
-			"playwright.md",
-			"pytest.md",
-			"rspec.md",
-			"swift.md",
-			"vitest.md",
-		];
-		const actual = readdirSync("src/content/guides").sort();
-		expect(actual).toEqual(expected);
+	for (const [collection, slugs] of Object.entries(guideSlugs)) {
+		const directory = join("src/content", collection);
+		test(`${directory} contains the expected guides`, () => {
+			expect(readdirSync(directory).sort()).toEqual(slugs.map((slug) => `${slug}.md`));
+		});
 
-		for (const file of actual) {
-			const text = readFileSync(join("src/content/guides", file), "utf8");
-			expect(text).toContain("shell: bash");
-			expect(text).toContain(`nuggocto/bunpo@${LATEST_VERSION.split(".")[0]}`);
+		test.each(slugs)(`${collection}/%s documents the current release and live queue`, (slug) => {
+			const text = readFileSync(join(directory, `${slug}.md`), "utf8");
 			expect(text).toContain(LATEST_VERSION);
 			expect(text).toContain("## Live queue");
-			expect(text).toContain("0.1.0");
-		}
-	});
+			if (collection === "guides") {
+				expect(text).toContain("shell: bash");
+				expect(text).toContain(`nuggocto/bunpo@${LATEST_VERSION.split(".")[0]}`);
+				expect(text).toContain("0.1.0");
+			}
+		});
+	}
 
-	test("all six CI platform guides exist and pin the latest release version", () => {
-		const expected = [
-			"buildkite.md",
-			"circleci.md",
-			"forgejo.md",
-			"gitlab.md",
-			"jenkins.md",
-			"woodpecker.md",
-		];
-		const actual = readdirSync("src/content/ci").sort();
-		expect(actual).toEqual(expected);
-
-		for (const file of actual) {
-			const text = readFileSync(join("src/content/ci", file), "utf8");
-			expect(text).toContain(LATEST_VERSION);
-			expect(text).toContain("## Live queue");
-		}
+	test.each([
+		[5.095, "5.10s"],
+		[5.042, "5.04s"],
+		[127.6, "2m 08s"],
+	] as const)("formatSeconds(%s) returns %s", (seconds, expected) => {
+		expect(formatSeconds(seconds)).toBe(expected);
 	});
 
 	test("trial scenarios pair before/after bars cleanly and preserve total file counts", () => {
-		expect(formatSeconds(5.095)).toBe("5.10s");
-		expect(formatSeconds(5.042)).toBe("5.04s");
-		expect(formatSeconds(127.6)).toBe("2m 08s");
-
 		for (const t of trials) {
 			expect(t.beforeBars.length).toBe(t.afterBars.length);
 			const beforeFiles = t.beforeBars.reduce((s, b) => s + b.files, 0);
@@ -143,10 +136,14 @@ describe("site content & data integrity", () => {
 			expect(hash, `missing SHA-256 for ${asset}`).toBeDefined();
 			expect(hash, `invalid SHA-256 for ${asset}`).toMatch(/^[0-9a-f]{64}$/);
 		}
-		expect(INSTALL_SH).toContain(`PINNED_VERSION='${LATEST_VERSION}'`);
-		expect(INSTALL_PS1).toContain(`$pinnedVersion = "${LATEST_VERSION}"`);
-		expect(createHash("sha256").update(INSTALL_SH, "utf8").digest("hex")).toBe(INSTALL_SH_SHA256);
-		expect(createHash("sha256").update(INSTALL_PS1, "utf8").digest("hex")).toBe(INSTALL_PS1_SHA256);
+	});
+
+	test.each([
+		["install.sh", INSTALL_SH, `PINNED_VERSION='${LATEST_VERSION}'`, INSTALL_SH_SHA256],
+		["install.ps1", INSTALL_PS1, `$pinnedVersion = "${LATEST_VERSION}"`, INSTALL_PS1_SHA256],
+	])("%s pins the latest release and matches its checksum", (_, script, pin, hash) => {
+		expect(script).toContain(pin);
+		expect(createHash("sha256").update(script, "utf8").digest("hex")).toBe(hash);
 	});
 
 	test("install.ps1 has no variable directly followed by a colon", () => {
@@ -178,6 +175,11 @@ describe("site content & data integrity", () => {
 
 describe("built static output (when dist/ exists)", () => {
 	const hasDist = existsSync("dist/index.html");
+	const htmlFiles = hasDist
+		? readdirSync("dist", { recursive: true, encoding: "utf8" })
+				.filter((path) => path.endsWith(".html"))
+				.map((path) => join("dist", path))
+		: [];
 
 	test.if(hasDist)("all required pages are built", () => {
 		for (const page of [
@@ -191,26 +193,8 @@ describe("built static output (when dist/ exists)", () => {
 			"dist/llms-full.txt",
 			"dist/404.html",
 			"dist/guides/index.html",
-			"dist/guides/pytest/index.html",
-			"dist/guides/jest/index.html",
-			"dist/guides/vitest/index.html",
-			"dist/guides/rspec/index.html",
-			"dist/guides/playwright/index.html",
-			"dist/guides/bun/index.html",
-			"dist/guides/minitest/index.html",
-			"dist/guides/cypress/index.html",
-			"dist/guides/phpunit/index.html",
-			"dist/guides/java/index.html",
-			"dist/guides/csharp/index.html",
-			"dist/guides/dart/index.html",
-			"dist/guides/go/index.html",
-			"dist/guides/swift/index.html",
-			"dist/ci/gitlab/index.html",
-			"dist/ci/buildkite/index.html",
-			"dist/ci/circleci/index.html",
-			"dist/ci/forgejo/index.html",
-			"dist/ci/woodpecker/index.html",
-			"dist/ci/jenkins/index.html",
+			...guideSlugs.guides.map((slug) => `dist/guides/${slug}/index.html`),
+			...guideSlugs.ci.map((slug) => `dist/ci/${slug}/index.html`),
 			"dist/benchmarks/index.html",
 			"dist/changelog/index.html",
 			"dist/_headers",
@@ -223,7 +207,9 @@ describe("built static output (when dist/ exists)", () => {
 		]) {
 			expect(existsSync(page), `missing built artifact: ${page}`).toBe(true);
 		}
+	});
 
+	test.if(hasDist)("home links to the queue replay and the queue cites the trial", () => {
 		const queueHtml = readFileSync("dist/queue/index.html", "utf8");
 		expect(queueHtml).toContain("data-queue-replay");
 		expect(queueHtml).toContain('id="cloudflare"');
@@ -231,7 +217,9 @@ describe("built static output (when dist/ exists)", () => {
 
 		const homeHtml = readFileSync("dist/index.html", "utf8");
 		expect(homeHtml).toContain("/queue#replay");
+	});
 
+	test.if(hasDist)("sitemap and LLM references include the public documentation", () => {
 		const sitemap = readFileSync("dist/sitemap.xml", "utf8");
 		expect(sitemap).toContain("https://bunpo.org/cli/");
 		expect(sitemap).toContain("https://bunpo.org/queue/");
@@ -262,16 +250,6 @@ describe("built static output (when dist/ exists)", () => {
 	});
 
 	test.if(hasDist)("built HTML has no executable inline scripts (CSP script-src 'self')", () => {
-		const htmlFiles: string[] = [];
-		const walk = (dir: string) => {
-			for (const entry of readdirSync(dir, { withFileTypes: true })) {
-				const full = join(dir, entry.name);
-				if (entry.isDirectory()) walk(full);
-				else if (entry.name.endsWith(".html")) htmlFiles.push(full);
-			}
-		};
-		walk("dist");
-
 		for (const file of htmlFiles) {
 			const html = readFileSync(file, "utf8");
 			for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -284,16 +262,6 @@ describe("built static output (when dist/ exists)", () => {
 	});
 
 	test.if(hasDist)("internal links resolve to built files", () => {
-		const htmlFiles: string[] = [];
-		const walk = (dir: string) => {
-			for (const entry of readdirSync(dir, { withFileTypes: true })) {
-				const full = join(dir, entry.name);
-				if (entry.isDirectory()) walk(full);
-				else if (entry.name.endsWith(".html")) htmlFiles.push(full);
-			}
-		};
-		walk("dist");
-
 		for (const file of htmlFiles) {
 			const html = readFileSync(file, "utf8");
 			for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) {

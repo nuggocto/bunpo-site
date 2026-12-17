@@ -282,6 +282,19 @@ const runnerExample = `find tests \\( -name 'test_*.py' -o -name '*_test.py' \\)
 					<code>BUNPO_QUEUE_READ_TOKEN</code> to print the verdict and write{" "}
 					<code>report-0.json</code> for <code>bunpo merge</code>.
 				</p>
+				<p>
+					Once the build finishes with no unresolved tests or init conflicts,
+					<code>--status</code> also shows how many distinct batches the queue issued, how many tests
+					needed retries, how many leases expired and how long reported leases lasted.
+				</p>
+				<p>
+					If short batches spend most of their time starting the test runner,{" "}
+					<a href="https://github.com/nuggocto/bunpo/blob/shrek/docs/self-hosting.md#upgrading-the-queue">upgrade the server and clients</a>,
+					then try <code>--min-batch-duration 10s</code> on every worker. The queue lowers the
+					requested minimum as first attempts run out. Batches can finish sooner than 10 seconds.
+					Compare runner minutes and expired leases with the default. Losing a worker can leave
+					more files to retry one by one.
+				</p>
 				<CopyBlock label="Worker step (pytest example)" code={runnerExample} />
 				<p class="small">
 					Copy <code>run-batch.sh</code> from the <strong>Live queue</strong> section of your runner

@@ -19,9 +19,30 @@ export interface Release {
 	checksums?: ReleaseChecksums;
 }
 
-export const LATEST_VERSION = "v1.0.3";
+export const LATEST_VERSION = "v1.1.0";
 
 export const releases: Release[] = [
+	{
+		version: "v1.1.0",
+		date: "2026-12-17",
+		summary:
+			"Bunpō v1.1.0 helps you choose how many machines to use and see how the queue split the work.",
+		url: "https://github.com/nuggocto/bunpo/releases/tag/v1.1.0",
+		notes: [
+			"bunpo estimate compares finish time and total runner time across different numbers of equal-speed machines. Set a target to find the fewest machines likely to meet it.",
+			"bunpo --queue --status shows batch sizes, lease times, retries and recoveries for finished builds with no unresolved tests or conflicts.",
+			"Use --min-batch-duration 10s to group short tests into fewer batches and start the test runner less often. Larger batches can slow recovery if a worker drops out.",
+			"Before using --min-batch-duration, upgrade the queue server, then all clients. Do not downgrade while the server retains builds with a positive minimum. The v1.0.3 standalone server can delete logs that contain only the initialization record for those builds.",
+		],
+		checksums: {
+			"bunpo-linux-amd64": "151522aae240002fd0fa51e7b722a6c9849fdd3d8956c235e186cda79b9c5d59",
+			"bunpo-linux-arm64": "cf023211a9b31acabaf6a12448b7f673ea84526538227098ffc84c54c83a9eef",
+			"bunpo-darwin-amd64": "ea8552964a79c51ea27923ad54e6a616ec9dfac383c96f4afff898dde8756977",
+			"bunpo-darwin-arm64": "2ac84d842d821fc31bfbce2f60060f2474495674938bf6a9bbbf56c26b2288c4",
+			"bunpo-windows-amd64.exe": "bb9f7e99248c030a0f07d091b9be541faa67bcd11bd2e51e0cf68639fe059ee3",
+			"bunpo-windows-arm64.exe": "94d9a0e175cd1f006c0a3d4c1fbbba51ae445784a27d32d06aa116435a07fee7",
+		},
+	},
 	{
 		version: "v1.0.3",
 		date: "2026-12-16",

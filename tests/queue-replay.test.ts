@@ -64,9 +64,13 @@ describe("queue replay recording & pure stateAt(t)", () => {
 		expect(endFrame.counts.done).toBe(recording.counts.total);
 		expect(endFrame.counts.leased).toBe(0);
 		expect(endFrame.counts.waiting).toBe(0);
+	});
 
-		expect(formatMachineSpeed(0.72)).toBe("1.4× speed");
-		expect(formatMachineSpeed(1.58)).toBe("0.6× speed");
+	test.each([
+		[0.72, "1.4× speed"],
+		[1.58, "0.6× speed"],
+	] as const)("formatMachineSpeed(%s) returns %s", (factor, expected) => {
+		expect(formatMachineSpeed(factor)).toBe(expected);
 	});
 
 	test("before expiry, killed machine's leased files are not shown as done or waiting", () => {
